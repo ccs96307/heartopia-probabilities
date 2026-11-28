@@ -34,6 +34,11 @@ const icons={
   c1:'https://media.tidebell.com/clothing/top/p_top_top154_1.webp',c2:'https://media.tidebell.com/clothing/bottom/p_bottom_bottom140_1.webp',c3:'https://media.tidebell.com/clothing/cap/p_cap_helmet144_1.webp',c4:'https://media.tidebell.com/clothing/hair/p_hair_hair276_1.webp',c5:'https://media.tidebell.com/toys/hand-toy/p_handtoy_softanim076_1.webp',c6:'https://media.tidebell.com/clothing/cap/p_cap_headwear149_1.webp',c7:'https://media.tidebell.com/toys/hand-toy/p_handtoy_hardhold094_1.webp',c8:'https://media.tidebell.com/clothing/shoes/p_shoes_flatform042_1.webp',c9:'https://media.tidebell.com/clothing/accessory/p_accessory_accessory052_1.webp',c10:'https://media.tidebell.com/clothing/accessory/p_accessory_glasses067_1.webp',c11:'https://media.tidebell.com/clothing/cap/p_cap_headwear148_1.webp',c12:'https://media.tidebell.com/clothing/gloves/p_gloves_gloves136_1.webp'
 };
 const $=s=>document.querySelector(s), poolSelect=$('#poolSelect');
+const themeSelect=$('#themeSelect'), themeKey='heartopia-theme';
+function applyTheme(value){document.documentElement.dataset.theme=value;const dark=value==='dark'||(value==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.style.colorScheme=dark?'dark':'light'}
+let theme=localStorage.getItem(themeKey)||'system';themeSelect.value=theme;applyTheme(theme);
+themeSelect.addEventListener('change',()=>{theme=themeSelect.value;localStorage.setItem(themeKey,theme);applyTheme(theme)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(theme==='system')applyTheme(theme)});
 const key=p=>`heartopia-probability-${p.id}`;
 function state(p){try{return JSON.parse(localStorage.getItem(key(p)))||{obtained:[],target:p.items[0].id}}catch{return{obtained:[],target:p.items[0].id}}}
 function save(p,s){localStorage.setItem(key(p),JSON.stringify(s))}
@@ -49,11 +54,13 @@ function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=sta
   $('#progressBar').style.width=`${100*drawn/p.items.length}%`;
   $('#drawnCount').textContent=`${drawn} / ${p.items.length}`;
   $('#drawnCaption').textContent=drawn>=p.items.length?'恭喜，完成收集！':`下一抽：第 ${drawn+1} 抽`;
-  const target=p.items.find(i=>i.id===s.target), chance=target&&sum>0?100*(target.rate[draw]+(target.id===special?.id?0:specialRate))/sum:0;
+  const target=p.items.find(i=>i.id===s.target), ownRate=target&&sum>0?100*target.rate[draw]/sum:0, bonusRate=target&&target.id!==special?.id&&sum>0?100*specialRate/sum:0, chance=ownRate+bonusRate;
   $('#targetChance').textContent=drawn>=p.items.length?'完成！':target?`${chance.toFixed(4)}%`:'選一件目標';
+  $('#chanceBreakdown').textContent=`本身 ${ownRate.toFixed(4)}%　＋　大獎附帶 ${bonusRate.toFixed(4)}%`;
   $('#targetName').textContent=target?.name||'已集齊';
   $('#targetIcon').innerHTML=target&&icons[target.id]?`<img src="${icons[target.id]}" alt="">`:target?.icon||'✦';
-  $('#itemList').innerHTML=p.items.map(i=>{const got=s.obtained.includes(i.id), itemChance=got||sum===0?0:100*(i.rate[draw]+(i.id===special?.id?0:specialRate))/sum;return `<div class="item-row ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="${i.name}">`:i.icon}</span><div class="item-name-wrap"><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${itemChance.toFixed(4)}<small>%</small></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
+  const rarity=i=>i.type.includes('大獎')?3:i.type.includes('臻品')?2:1;
+  $('#itemList').innerHTML=[...p.items].sort((a,b)=>rarity(b)-rarity(a)).map(i=>{const got=s.obtained.includes(i.id), own=got||sum===0?0:100*i.rate[draw]/sum, bonus=got||sum===0||i.id===special?.id?0:100*specialRate/sum;return `<div class="item-row rarity-${rarity(i)} ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="${i.name}">`:i.icon}</span><div class="item-name-wrap"><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${own.toFixed(4)}<small>%</small></div><div class="item-prob bonus-prob">${bonus.toFixed(4)}<small>%</small></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
   $('#itemList').querySelectorAll('.item-icon img').forEach(img=>img.addEventListener('error',()=>{img.parentElement.textContent=p.items.find(i=>i.name===img.alt)?.icon||'✦';img.parentElement.classList.add('icon-fallback')},{once:true}));
   $('#targetIcon img')?.addEventListener('error',()=>{$('#targetIcon').textContent=target?.icon||'✦'},{once:true});
   $('#itemList').querySelectorAll('[name=target]').forEach(el=>el.addEventListener('change',()=>{s.target=el.value;save(p,s);render()}));
