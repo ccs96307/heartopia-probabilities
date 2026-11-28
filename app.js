@@ -33,23 +33,33 @@ const icons={
   b1:'https://media.tidebell.com/clothing/full-body/p_fullbody_fullbody152_1.webp',b2:'https://media.tidebell.com/clothing/bag/p_bag_backpack068_1.webp',b3:'https://media.tidebell.com/clothing/cap/p_cap_helmet143_1.webp',b4:'https://media.tidebell.com/clothing/hair/p_hair_hair186_1.webp',b5:'https://media.tidebell.com/toys/hand-toy/p_handtoy_softanim075_1.webp',b6:'https://media.tidebell.com/toys/hand-toy/p_handtoy_hardhold093_1.webp',b7:'https://media.tidebell.com/clothing/shoes/p_shoes_flatform047_1.webp',b8:'https://media.tidebell.com/clothing/socks/p_socks_socks105_1.webp',b9:'https://media.tidebell.com/clothing/accessory/p_accessory_accessory051_1.webp',b10:'https://media.tidebell.com/clothing/cap/p_cap_headwear146_1.webp',b11:'https://media.tidebell.com/clothing/cap/p_cap_headwear147_1.webp',b12:'https://media.tidebell.com/clothing/gloves/p_gloves_gloves135_1.webp',
   c1:'https://media.tidebell.com/clothing/top/p_top_top154_1.webp',c2:'https://media.tidebell.com/clothing/bottom/p_bottom_bottom140_1.webp',c3:'https://media.tidebell.com/clothing/cap/p_cap_helmet144_1.webp',c4:'https://media.tidebell.com/clothing/hair/p_hair_hair276_1.webp',c5:'https://media.tidebell.com/toys/hand-toy/p_handtoy_softanim076_1.webp',c6:'https://media.tidebell.com/clothing/cap/p_cap_headwear149_1.webp',c7:'https://media.tidebell.com/toys/hand-toy/p_handtoy_hardhold094_1.webp',c8:'https://media.tidebell.com/clothing/shoes/p_shoes_flatform042_1.webp',c9:'https://media.tidebell.com/clothing/accessory/p_accessory_accessory052_1.webp',c10:'https://media.tidebell.com/clothing/accessory/p_accessory_glasses067_1.webp',c11:'https://media.tidebell.com/clothing/cap/p_cap_headwear148_1.webp',c12:'https://media.tidebell.com/clothing/gloves/p_gloves_gloves136_1.webp'
 };
-const $=s=>document.querySelector(s), poolSelect=$('#poolSelect'),drawSelect=$('#drawSelect');
+const $=s=>document.querySelector(s), poolSelect=$('#poolSelect');
 const key=p=>`heartopia-probability-${p.id}`;
-function state(p){try{return JSON.parse(localStorage.getItem(key(p)))||{obtained:[],target:p.items[0].id,draw:0}}catch{return{obtained:[],target:p.items[0].id,draw:0}}}
+function state(p){try{return JSON.parse(localStorage.getItem(key(p)))||{obtained:[],target:p.items[0].id}}catch{return{obtained:[],target:p.items[0].id}}}
 function save(p,s){localStorage.setItem(key(p),JSON.stringify(s))}
-function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=state(p), draw=Math.max(0,Math.min(11,Number(drawSelect.value)||0));s.draw=draw;save(p,s);
-  $('#poolNote').textContent=`${p.note} 目前選擇第 ${draw+1} 抽；單抽費用 ${p.draws[draw]} 月光水晶。`;
-  $('#drawnCount').textContent=`已取得 ${s.obtained.length} / ${p.items.length} 件`;
-  const remaining=p.items.filter(i=>!s.obtained.includes(i.id)),sum=remaining.reduce((a,i)=>a+i.rate[draw],0);
-  $('#summary').innerHTML=`<div class="summary-card"><span>已取得物品</span><strong>${s.obtained.length} 件</strong></div><div class="summary-card"><span>剩餘物品</span><strong>${remaining.length} 件</strong></div><div class="summary-card"><span>目標下一抽估算</span><strong id="targetChance">—</strong></div>`;
-  const target=p.items.find(i=>i.id===s.target);if(target&&!s.obtained.includes(target.id)&&sum>0)$('#targetChance').textContent=`${(100*target.rate[draw]/sum).toFixed(4)}%`;else $('#targetChance').textContent=s.obtained.includes(s.target)?'已取得':'—';
-  $('#itemList').innerHTML=p.items.map(i=>{const got=s.obtained.includes(i.id), chance=got||sum===0?0:100*i.rate[draw]/sum;return `<div class="item-row ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="">`:i.icon}</span><div><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${chance.toFixed(4)}%</div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
+function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=state(p), drawn=Math.min(p.items.length,s.obtained.length), draw=Math.min(p.items.length-1,drawn), remaining=p.items.filter(i=>!s.obtained.includes(i.id)),sum=remaining.reduce((a,i)=>a+i.rate[draw],0);
+  if(!p.items.some(i=>i.id===s.target&&!s.obtained.includes(i.id)))s.target=remaining[0]?.id||null;
+  save(p,s);
+  $('#poolTitle').textContent=p.title;
+  $('#nextDrawBadge').textContent=drawn>=p.items.length?'✦ 卡池已集齊':`✦ 下一抽・第 ${drawn+1} 抽`;
+  $('#progressCount').innerHTML=`${drawn} <small>/ ${p.items.length}</small>`;
+  $('#remainingCount').textContent=remaining.length?`尚有 ${remaining.length} 件待收集`:'這池的寶物已全部收集完成';
+  $('#obtainedCaption').textContent=drawn;
+  $('#progressPercent').textContent=`${Math.round(100*drawn/p.items.length)}%`;
+  $('#progressBar').style.width=`${100*drawn/p.items.length}%`;
+  $('#drawnCount').textContent=`${drawn} / ${p.items.length}`;
+  $('#drawnCaption').textContent=drawn>=p.items.length?'恭喜，完成收集！':`下一抽：第 ${drawn+1} 抽`;
+  const target=p.items.find(i=>i.id===s.target), chance=target&&sum>0?100*target.rate[draw]/sum:0;
+  $('#targetChance').textContent=drawn>=p.items.length?'完成！':target?`${chance.toFixed(4)}%`:'選一件目標';
+  $('#targetName').textContent=target?.name||'已集齊';
+  $('#targetIcon').innerHTML=target&&icons[target.id]?`<img src="${icons[target.id]}" alt="">`:target?.icon||'✦';
+  $('#itemList').innerHTML=p.items.map(i=>{const got=s.obtained.includes(i.id), itemChance=got||sum===0?0:100*i.rate[draw]/sum;return `<div class="item-row ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="${i.name}">`:i.icon}</span><div class="item-name-wrap"><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${itemChance.toFixed(4)}<small>%</small></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
+  $('#itemList').querySelectorAll('.item-icon img').forEach(img=>img.addEventListener('error',()=>{img.parentElement.textContent=p.items.find(i=>i.name===img.alt)?.icon||'✦';img.parentElement.classList.add('icon-fallback')},{once:true}));
+  $('#targetIcon img')?.addEventListener('error',()=>{$('#targetIcon').textContent=target?.icon||'✦'},{once:true});
   $('#itemList').querySelectorAll('[name=target]').forEach(el=>el.addEventListener('change',()=>{s.target=el.value;save(p,s);render()}));
-  $('#itemList').querySelectorAll('.obtained').forEach(el=>el.addEventListener('change',()=>{s.obtained=el.checked?[...new Set([...s.obtained,el.dataset.id])]:s.obtained.filter(id=>id!==el.dataset.id);save(p,s);render()}));
+  $('#itemList').querySelectorAll('.obtained').forEach(el=>el.addEventListener('change',()=>{if(el.checked&&el.dataset.id===p.items[0].id)s.obtained=p.items.map(i=>i.id);else s.obtained=el.checked?[...new Set([...s.obtained,el.dataset.id])]:s.obtained.filter(id=>id!==el.dataset.id);save(p,s);render()}));
 }
 pools.forEach(p=>poolSelect.add(new Option(p.name,p.id)));
-poolSelect.addEventListener('change',()=>{const p=pools.find(x=>x.id===poolSelect.value),s=state(p);drawSelect.value=s.draw||0;render()});
-drawSelect.addEventListener('change',()=>{const p=pools.find(x=>x.id===poolSelect.value),s=state(p);s.draw=Number(drawSelect.value);save(p,s);render()});
-for(let i=0;i<12;i++)drawSelect.add(new Option(`第 ${i+1} 抽`,i));
-$('#resetButton').addEventListener('click',()=>{const p=pools.find(x=>x.id===poolSelect.value);localStorage.removeItem(key(p));drawSelect.value=0;render()});
-poolSelect.value=pools[0].id;drawSelect.value=0;render();
+poolSelect.addEventListener('change',render);
+$('#resetButton').addEventListener('click',()=>{const p=pools.find(x=>x.id===poolSelect.value);localStorage.removeItem(key(p));render()});
+poolSelect.value=pools[0].id;render();
