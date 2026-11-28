@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f8f5ef" />
+  <meta name="description" content="心動小鎮卡池機率查詢：選擇目標、標記已取得物品，估算下一抽機率。" />
+  <title>心動小鎮｜卡池機率查詢</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">♥</span><span>心動小鎮 <small>機率查詢</small></span></a><span class="top-note">非官方工具・資料以遊戲公告為準</span></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">HEARTOPIA · GACHA PROBABILITY</p>
+      <h1>想要哪一件？<br><em>看看下一抽的機率。</em></h1>
+      <p class="intro-copy">選擇卡池與目標物品，勾選已經抽到的物品，即時重新計算剩餘獎池中的下一抽機率。</p>
+    </section>
+    <section class="panel controls" aria-label="查詢設定">
+      <label class="field"><span>卡池</span><select id="poolSelect"></select></label>
+      <label class="field"><span>目前準備抽第幾抽</span><select id="drawSelect"></select></label>
+      <div class="pool-note" id="poolNote"></div>
+    </section>
+    <section class="summary-grid" id="summary"></section>
+    <section class="panel list-panel">
+      <div class="list-heading"><div><p class="eyebrow">YOUR TARGET</p><h2>選擇目標物品</h2></div><button id="resetButton" class="text-button" type="button">重設此卡池</button></div>
+      <p class="hint">點選圓鈕設定目標；勾選右側方框表示已取得。已取得的物品會從剩餘獎池中排除。</p>
+      <div class="column-head"><span>物品</span><span>下一抽估算機率</span></div>
+      <div id="itemList" class="item-list"></div>
+      <div class="list-foot"><span id="drawnCount">已抽物品 0 件</span><span>目標機率會隨抽數與剩餘物品即時更新</span></div>
+    </section>
+    <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率怎麼算？</h3><p>依官方公告所列的「目前抽數」物品機率，排除你標記為已取得的項目後，將剩餘機率重新正規化，作為下一抽估算。官方公告指出：抽中特品後卡池會清空；表格是特品尚未取得時的理論機率。此估算不會模擬未公開的隱藏規則。</p></div></section>
+    <footer><span>資料來源：<a href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品資料與圖示：<a href="https://tidebell.com/events/hidden-self" target="_blank" rel="noreferrer">Tidebell</a>（非官方）</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
