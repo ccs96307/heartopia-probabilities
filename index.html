@@ -31,13 +31,13 @@
     <section class="panel list-panel">
       <div class="list-heading"><div><p class="eyebrow">YOUR WISH LIST</p><h2>這池的寶物</h2></div><button id="resetButton" class="text-button" type="button"><span>↺</span> 重設進度</button></div>
       <p class="hint"><span class="hint-marker">✦</span> 點圓點設定目標，勾選右側標記已取得；清單與下一抽估算會同步更新。</p>
-      <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>下一抽</span><span class="col-owned">已取得</span></div>
+      <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>下一抽取得</span><span class="col-owned">已取得</span></div>
       <div id="itemList" class="item-list"></div>
       <div class="list-foot"><span><b id="drawnCount">0 / 12</b> 抽已記錄</span><span id="drawnCaption">下一抽：第 1 抽</span></div>
     </section>
-    <section class="panel explainer"><div class="info-icon">i</div><div><h3>關於機率估算</h3><p>此卡池的寶物不會重複。系統依已取得件數自動判定下一抽，再使用官方該抽數的物品機率；將已取得物品排除並重新正規化後顯示估算值。抽中特品（大獎）時，依官方規則將直接獲得該寶盒其餘未取得寶物。此估算以大獎尚未抽中為前提。</p></div></section>
+    <section class="panel explainer"><div class="info-icon">i</div><div><h3>關於機率估算</h3><p>系統依已取得件數自動判定下一抽，排除已取得物品後重新正規化官方該抽數機率。抽中特品（大獎）時，該寶盒其餘未取得寶物會一併獲得，因此各物品的「取得機率」會包含大獎機率，所有列的數字加總可能超過 100%。此估算以大獎尚未抽中為前提。</p></div></section>
     <footer><span>機率來源：<a href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品繁中名稱與圖示：<a href="https://tidebell.com/events/hidden-self" target="_blank" rel="noreferrer">Tidebell</a>（非官方資料站）</span></footer>
   </main>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
