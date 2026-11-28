@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#433444" />
+    <title>零時圓舞曲｜心動小鎮模擬展演</title>
+    <link rel="stylesheet" href="waltz.css" />
+    <script src="sim-engine.js" defer></script>
+    <script src="waltz-assets/pools.js" defer></script>
+    <script src="cream-waltz-assets/pools.js" defer></script>
+    <script src="waltz.js" defer></script>
+  </head>
+  <body>
+    <main class="exhibition">
+      <header>
+        <a class="back" href="simulator.html" aria-label="返回模擬展演">‹</a>
+        <h1>金橡果展演</h1>
+        <span class="practice">模擬</span>
+        <button
+          id="wallet"
+          class="wallet"
+          type="button"
+          aria-label="模擬錢包"
+        ></button>
+      </header>
+      <div class="stage" id="stage">
+        <nav id="pools" aria-label="零時圓舞曲展演"></nav>
+        <div class="art" role="img" id="art"></div>
+        <aside class="stage-tools">
+          <button type="button" id="odds">展演規則</button
+          ><button type="button" id="collection">檢視展品</button>
+        </aside>
+      </div>
+      <footer>
+        <div class="status">
+          <button type="button" id="milestone">展演回饋</button
+          ><strong id="pool-title"></strong><span id="progress"></span>
+        </div>
+        <div class="draw-controls">
+          <button id="one" class="draw one" type="button"></button
+          ><button id="ten" class="draw ten" type="button"></button>
+        </div>
+        <div class="utilities">
+          <label><input type="checkbox" id="skip" />跳過動畫</label
+          ><button type="button" id="coupons">折扣券</button>
+        </div>
+      </footer>
+      <div id="opening" class="opening" hidden>
+        <video
+          id="film"
+          muted
+          playsinline
+          preload="none"
+          poster="waltz-assets/machine.webp"
+          src="waltz-assets/opening.webm"
+        ></video
+        ><button id="skip-now" type="button">跳過</button>
+      </div>
+      <section id="quick-look" aria-label="展品預覽"></section>
+    </main>
+    <p id="message" role="status" aria-live="polite"></p>
+    <dialog id="dialog">
+      <div id="dialog-body"></div>
+      <button id="close" class="close" type="button" aria-label="關閉">
+        ×
+      </button>
+    </dialog>
+  </body>
+</html>

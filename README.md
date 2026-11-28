@@ -1,31 +1,43 @@
-# 心動小鎮｜卡池機率查詢
+# 心動小鎮｜小鎮扭蛋研究所
 
-靜態網站，可直接部署到 GitHub Pages。首版收錄「月光寶盒：果核空間」的「秘刃」與「詭典」兩個卡池。
+[機率計算機](https://ccs96307.github.io/heartopia-probabilities/)和[免費模擬抽卡](https://ccs96307.github.io/heartopia-probabilities/simulator.html)皆採用官方繁中展品名稱。兩個工具的進度分開儲存在瀏覽器。
 
-## 使用方式
+## 展演試抽
 
-- 選擇卡池，勾選已取得物品後會自動推算下一抽，不需另外設定抽數。
-- 點物品左側圓鈕，指定查詢目標。
-- 勾選右側方框，標記已取得物品；狀態只存在目前瀏覽器。
-- 清單依稀有度由高至低排列，並以不同色系標示稀有度。
-- 機率分成「當前抽到機率」與「當前抽到機率（＋大獎贈送）」兩欄；第二欄會將物品本身機率與大獎贈送機率相加。
-- 頁首可選擇預設（跟隨裝置）、淺色或深色，選擇會保存在目前瀏覽器。
-- 機率依官方該抽數欄位，排除已取得物品後重新正規化。
+| 展演 | 可選獎池 | 未使用折扣券時的逐抽費用 |
+| --- | --- | --- |
+| 焦香糖餅屋 | 麵包、奶油，各有棕、綠、藍三種配色 | 3、9、15、21、27、33、39、45、45、45 張展演通票 |
+| 果核空間 | 秘刃、詭典，各有紅、綠、藍三種配色 | 30、60、90、120、150、190、230、270、310、350、390、430 個月光水晶 |
+| 雙曜小馬 | 宇宙公主、月亮公主 | 10、20、30、50、100、150 張展演通票 |
+| 虹能小馬 | 紫悅、蘋果嘉兒、柔柔、雲寶、珍奇、碧琪 | 10、20、30、50、100、150 張展演通票 |
 
-此機率是「下一抽取得目標物品的估算」，不是官方原始機率。抽數依已取得件數自動判定；先排除已取得項目，再以官方該抽數機率重新正規化。若目標不是大獎，會把大獎直接贈送剩餘物品的機率一併計入，因此各列機率可能加總超過 100%。官方公告列示的理論機率以大獎未取得為前提。
+上述獎池的各配色分別收集。抽中特品或風物奇珍會一併領取該配色所有尚缺展品。可以點選獎格看物品、跳過動畫、查看歷史，或重新試抽其中一池。手機直向下方另有展品清單和配色按鈕，也支援橫向遊玩。
 
-## 部署至 GitHub Pages
+模擬錢包提供心鑽、月光水晶、限時和一般展演通票及折扣券，資源可免費補滿。使用通票抽取時會優先消耗限時票，餘額不足時接著使用一般票。練習用的餘額、贈券數量和效期由本站設定。
 
-1. 將本資料夾推送至 GitHub 儲存庫的 `main` 分支。
-2. 到儲存庫 **Settings → Pages → Build and deployment**，選擇 **GitHub Actions**。
-3. `Deploy static site to GitHub Pages` 工作流程會自動發布網站。
+## 金橡果展演
 
-本網站不使用建置工具或伺服器。`index.html`、`style.css`、`app.js` 可由一般靜態主機直接提供。
+[零時圓舞曲](https://ccs96307.github.io/heartopia-probabilities/waltz.html?pool=dancer)收錄舞者、衛兵、幕啟三館，共 91 件展品。[奶油華爾滋](https://ccs96307.github.io/heartopia-probabilities/waltz.html?pool=cream-overture)收錄序曲、終章、樂饗三館，共 89 件展品。
 
-## 資料來源
+兩個系列皆可單抽和十連抽，原價分別是 6 張和 60 張展演通票。首 10 抽內有稀有展品，之後服裝館與家具館的保底分別為 25 與 30 抽。點選「檢視展品」可查每件展品的公告機率和目前收藏。重複展品換算為展演紀念票根，尚未核實的換算值會另外計筆，避免誤算票根餘額。[零時圓舞曲繁中實機](https://www.youtube.com/watch?v=-Uj3E8ML05M&t=2240s) · [奶油華爾滋繁中實抽](https://www.youtube.com/watch?v=ysmH6WIIrIk) · [奶油華爾滋台版公告](https://town.starforce.tw/news?id=t6d6gvzeLAyP)
 
-- 卡池逐抽機率：[心動小鎮官方機率公告](https://heartopia.xd.com/news?id=6i1qrv28wuDx)
-- 卡池名稱與不重複／保底規則：[心動小鎮官方繁中社群](https://www.tiktok.com/@heartopia_tw)（「月光寶盒：果核空間」）
-- 物品繁中名稱及圖像：[Tidebell 果核空間資料頁](https://tidebell.com/events/hidden-self)，非官方資料站；各物品名稱採用其「繁體中文」欄位，圖像由 Tidebell CDN 載入。遊戲名稱、圖像及相關素材權利歸原權利人所有。
+## 機率計算機
 
-目前僅收錄上述兩個卡池；其他展演、風物奇珍、月光寶盒需要各自的逐抽官方機率資料和物品清單，不能沿用本頁的表格。
+選擇卡池，點左側圓鈕設定目標，再用右側方框勾選已取得的展品。計算機依已取得件數找出下一抽，並顯示兩個數字。
+
+- **當前抽到機率**為直接抽中該物品的估算。
+- **當前抽到機率（＋大獎贈送）**還計入抽中大獎時一併取得該物品的機率。大獎本身只計一次。
+
+官方逐抽表列出大獎尚未取得時的理論機率。對不重複獎池，本站將該抽已取得項目的權重歸零，再按剩餘權重比例估算。含贈送的各列可能同時發生，加總可以超過 100%。模擬器的「機率詳情」也可檢查完整官方表。
+
+## 畫面與資料來源
+
+- 展品名稱與機率取自官方公告。[台灣官方機率公告](https://town.starforce.tw/news?id=k4yyjv4LTfUT) · [官方繁中逐項機率資料](https://website.xdcdn.net/xindong/form/xdt_os/news_global/6i1qrv28wuDx_zh_TW.json) · [台版小馬活動公告](https://town.starforce.tw/news?id=auicevADT2Xq)
+- 展演畫面、確認扣除、獎格、轉場及領獎依實機錄影重建。底圖遮擋處經補繪。角色與道具採用遊戲美術。[焦香糖餅屋繁中實抽](https://www.youtube.com/watch?v=ktnFTW9CeqE&t=16s) · [果核空間繁中實抽](https://www.youtube.com/watch?v=dQeQAtECFSA&t=40s) · [雙曜小馬繁中實抽](https://www.youtube.com/watch?v=o2TlG6nUFGk&t=800s) · [虹能小馬繁中實抽](https://www.youtube.com/watch?v=BtBJfUj5AiM&t=32s)
+- 圖示、角色配色、逐抽消耗與場景另以圖鑑及實機畫面交叉比對。[Heartopia Wiki](https://heartopia.lol/zh-hant/events/) · [Tidebell 焦香糖餅屋](https://tidebell.com/events/caramel-bakery) · [小馬全系列畫面](https://thephrasemaker.com/2026/11/24/heartopia-complete-my-little-pony-mlp-crossover-phase-event/)
+
+本專案為非官方同人模擬工具。遊戲名稱、角色、畫面與圖示歸原權利人所有。
+
+## 本機預覽與部署
+
+在專案目錄執行 `python3 -m http.server 8000`，開啟 `http://localhost:8000/`。網站使用相對路徑，圖示與場景隨專案部署。GitHub Pages 設為 **Settings → Pages → Source → GitHub Actions** 後，推送至 `main` 會觸發發布。

@@ -9,12 +9,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>小鎮扭蛋研究所 <small>HEARTOPIA WISH LAB</small></span></a><div class="top-actions"><label class="sr-only" for="themeSelect">色彩模式</label><span class="theme-glyph" aria-hidden="true">◐</span><select id="themeSelect" class="theme-select" aria-label="色彩模式"><option value="system">預設</option><option value="light">淺色</option><option value="dark">深色</option></select><span class="top-note"><i></i> 非官方・機率以公告為準</span></div></header>
   <main>
+    <nav class="tool-nav" aria-label="小鎮工具">
+      <a href="index.html" aria-current="page">機率計算機</a>
+      <a id="toSimulator" href="simulator.html">模擬抽卡</a>
+    </nav>
     <section class="hero">
       <div class="hero-copy"><p class="eyebrow"><span class="sparkle">✦</span> COLLECTION TRACKER <span class="sparkle">✦</span></p>
         <h1>心動好物，<br><em>離你還差幾抽？</em></h1>
@@ -30,15 +34,20 @@
     </section>
     <section class="panel list-panel">
       <div class="list-heading"><div><p class="eyebrow">YOUR WISH LIST</p><h2>這池的寶物</h2></div><button id="resetButton" class="text-button" type="button"><span>↺</span> 重設進度</button></div>
-      <p class="hint"><span class="hint-marker">✦</span> 標記已抽到的物品後，清單與下一抽估算會同步更新。</p>
+      <p class="hint"><span class="hint-marker">✦</span> <span id="progressHint">標記已抽到的物品後，清單與下一抽估算會同步更新。</span></p>
       <div class="control-legend" aria-label="操作說明"><span class="legend-item"><i class="legend-target-mark" aria-hidden="true"></i>左側圓鈕：設定目標</span><span class="legend-item"><i class="legend-owned-mark" aria-hidden="true">✓</i>右側勾選：標記已抽到</span></div>
       <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>當前抽到機率</span><span>當前抽到機率<br>（＋大獎贈送）</span><span class="col-owned">已取得</span></div>
       <div id="itemList" class="item-list"></div>
       <div class="list-foot"><span><b id="drawnCount">0 / 12</b> 抽已記錄</span><span id="drawnCaption">下一抽：第 1 抽</span></div>
     </section>
-    <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率欄位說明</h3><p>「當前抽到機率」代表下一抽直接抽中該物品的估算機率；「當前抽到機率（＋大獎贈送）」則是前者加上抽中特品（大獎）時一併獲得該物品的機率。目標卡顯示此合計。因抽中大獎會同時取得多件物品，各列的贈送機率可能重疊，欄位加總不代表互斥事件，因此可能超過 100%。</p></div></section>
-    <footer><span>機率來源：<a href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品繁中名稱與圖示：<a href="https://tidebell.com/events/hidden-self" target="_blank" rel="noreferrer">Tidebell</a>（非官方資料站）</span></footer>
+    <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率欄位說明</h3><p>「當前抽到機率」代表下一抽直接抽中該物品的估算機率；「當前抽到機率（＋大獎贈送）」則是前者加上抽中特品（大獎）時一併獲得該物品的機率。官網列出尚未抽中大獎時的理論機率。本站取該抽數的欄位，依剩餘展品的相對權重估算。目標卡顯示合計。因抽中大獎會同時取得多件物品，各列的贈送機率可能重疊，欄位加總不代表互斥事件，因此可能超過 100%。</p></div></section>
+    <footer><span>機率來源：<a id="rateSource" href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品名稱採官方繁體中文，圖示隨網站載入。</span></footer>
   </main>
-  <script src="app.js?v=9"></script>
+  <script src="pool-data.js"></script>
+  <script src="bakery-data.js"></script>
+  <script src="pony-data.js"></script>
+  <script src="sim-art.js"></script>
+  <script src="pony-art.js"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
