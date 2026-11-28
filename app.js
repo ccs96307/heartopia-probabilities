@@ -37,7 +37,7 @@ const $=s=>document.querySelector(s), poolSelect=$('#poolSelect');
 const key=p=>`heartopia-probability-${p.id}`;
 function state(p){try{return JSON.parse(localStorage.getItem(key(p)))||{obtained:[],target:p.items[0].id}}catch{return{obtained:[],target:p.items[0].id}}}
 function save(p,s){localStorage.setItem(key(p),JSON.stringify(s))}
-function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=state(p), drawn=Math.min(p.items.length,s.obtained.length), draw=Math.min(p.items.length-1,drawn), remaining=p.items.filter(i=>!s.obtained.includes(i.id)),sum=remaining.reduce((a,i)=>a+i.rate[draw],0);
+function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=state(p), drawn=Math.min(p.items.length,s.obtained.length), draw=Math.min(p.items.length-1,drawn), remaining=p.items.filter(i=>!s.obtained.includes(i.id)),sum=remaining.reduce((a,i)=>a+i.rate[draw],0),special=p.items.find(i=>i.type.includes('大獎')),specialRate=special&&remaining.includes(special)?special.rate[draw]:0;
   if(!p.items.some(i=>i.id===s.target&&!s.obtained.includes(i.id)))s.target=remaining[0]?.id||null;
   save(p,s);
   $('#poolTitle').textContent=p.title;
@@ -49,11 +49,11 @@ function render(){const p=pools.find(x=>x.id===poolSelect.value)||pools[0],s=sta
   $('#progressBar').style.width=`${100*drawn/p.items.length}%`;
   $('#drawnCount').textContent=`${drawn} / ${p.items.length}`;
   $('#drawnCaption').textContent=drawn>=p.items.length?'恭喜，完成收集！':`下一抽：第 ${drawn+1} 抽`;
-  const target=p.items.find(i=>i.id===s.target), chance=target&&sum>0?100*target.rate[draw]/sum:0;
+  const target=p.items.find(i=>i.id===s.target), chance=target&&sum>0?100*(target.rate[draw]+(target.id===special?.id?0:specialRate))/sum:0;
   $('#targetChance').textContent=drawn>=p.items.length?'完成！':target?`${chance.toFixed(4)}%`:'選一件目標';
   $('#targetName').textContent=target?.name||'已集齊';
   $('#targetIcon').innerHTML=target&&icons[target.id]?`<img src="${icons[target.id]}" alt="">`:target?.icon||'✦';
-  $('#itemList').innerHTML=p.items.map(i=>{const got=s.obtained.includes(i.id), itemChance=got||sum===0?0:100*i.rate[draw]/sum;return `<div class="item-row ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="${i.name}">`:i.icon}</span><div class="item-name-wrap"><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${itemChance.toFixed(4)}<small>%</small></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
+  $('#itemList').innerHTML=p.items.map(i=>{const got=s.obtained.includes(i.id), itemChance=got||sum===0?0:100*(i.rate[draw]+(i.id===special?.id?0:specialRate))/sum;return `<div class="item-row ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${i.name}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}><span class="item-icon" aria-hidden="true">${icons[i.id]?`<img loading="lazy" src="${icons[i.id]}" alt="${i.name}">`:i.icon}</span><div class="item-name-wrap"><div class="item-name">${i.name}</div><div class="item-type">${i.type}</div></div><div class="item-prob">${itemChance.toFixed(4)}<small>%</small></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${i.name}已取得" ${got?'checked':''}></div>`}).join('');
   $('#itemList').querySelectorAll('.item-icon img').forEach(img=>img.addEventListener('error',()=>{img.parentElement.textContent=p.items.find(i=>i.name===img.alt)?.icon||'✦';img.parentElement.classList.add('icon-fallback')},{once:true}));
   $('#targetIcon img')?.addEventListener('error',()=>{$('#targetIcon').textContent=target?.icon||'✦'},{once:true});
   $('#itemList').querySelectorAll('[name=target]').forEach(el=>el.addEventListener('change',()=>{s.target=el.value;save(p,s);render()}));
