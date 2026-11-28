@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -30,7 +30,8 @@
     </section>
     <section class="panel list-panel">
       <div class="list-heading"><div><p class="eyebrow">YOUR WISH LIST</p><h2>這池的寶物</h2></div><button id="resetButton" class="text-button" type="button"><span>↺</span> 重設進度</button></div>
-      <p class="hint"><span class="hint-marker">✦</span> 點圓點設定目標，勾選右側標記已取得；清單與下一抽估算會同步更新。</p>
+      <p class="hint"><span class="hint-marker">✦</span> 標記已抽到的物品後，清單與下一抽估算會同步更新。</p>
+      <div class="control-legend" aria-label="操作說明"><span class="legend-item"><i class="legend-target-mark" aria-hidden="true"></i>左側圓鈕：設定目標</span><span class="legend-item"><i class="legend-owned-mark" aria-hidden="true">✓</i>右側勾選：標記已抽到</span></div>
       <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>當前抽到機率</span><span>當前抽到機率<br>（＋大獎贈送）</span><span class="col-owned">已取得</span></div>
       <div id="itemList" class="item-list"></div>
       <div class="list-foot"><span><b id="drawnCount">0 / 12</b> 抽已記錄</span><span id="drawnCaption">下一抽：第 1 抽</span></div>
@@ -38,6 +39,6 @@
     <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率欄位說明</h3><p>「當前抽到機率」代表下一抽直接抽中該物品的估算機率；「當前抽到機率（＋大獎贈送）」則是前者加上抽中特品（大獎）時一併獲得該物品的機率。目標卡顯示此合計。因抽中大獎會同時取得多件物品，各列的贈送機率可能重疊，欄位加總不代表互斥事件，因此可能超過 100%。</p></div></section>
     <footer><span>機率來源：<a href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品繁中名稱與圖示：<a href="https://tidebell.com/events/hidden-self" target="_blank" rel="noreferrer">Tidebell</a>（非官方資料站）</span></footer>
   </main>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
