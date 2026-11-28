@@ -6,12 +6,15 @@
   <meta name="theme-color" content="#352c40">
   <meta name="description" content="免費體驗心動小鎮繁中展演。在模擬卡池試抽焦香糖餅屋、果核空間，查看每抽消耗和收集紀錄。">
   <title>心動小鎮｜模擬抽卡</title>
-  <link rel="stylesheet" href="simulator.css">
+  <link rel="stylesheet" href="simulator.css?v=20261129">
+  <link rel="stylesheet" href="landscape.css">
+  <script src="landscape.js" defer></script>
 </head>
-<body>
+<body class="box-game">
+  <div id="gameViewport">
   <header class="site-bar">
     <a class="site-brand" href="index.html">小鎮扭蛋研究所</a>
-    <div class="site-tools"><label class="theme-choice"><select id="themeChoice" aria-label="色彩模式"><option value="system">預設</option><option value="light">淺色</option><option value="dark">深色</option></select></label><nav aria-label="小鎮工具"><a id="toCalculator" href="index.html">機率計算機</a><a href="simulator.html" aria-current="page">模擬抽卡</a></nav></div>
+    <div class="site-tools"><label class="theme-choice"><span class="game-theme-label">色彩模式</span><select id="themeChoice" aria-label="色彩模式"><option value="system">預設</option><option value="light">淺色</option><option value="dark">深色</option></select></label><nav aria-label="小鎮工具"><a id="toCalculator" href="index.html">機率計算機</a><a href="simulator.html" aria-current="page">模擬抽卡</a></nav></div>
   </header>
   <main id="game">
     <div class="counter-bar">
@@ -21,7 +24,7 @@
     <div class="cabinet">
       <div id="wallet" class="wallet" aria-label="模擬錢包"></div>
       <button class="leave-full" id="leaveFull" type="button">離開全螢幕</button>
-      <aside class="exhibitions" aria-label="展演選單"><h2><a href="index.html" aria-label="回到機率計算機">◀</a> 金橡果展演</h2><div id="poolMenu"></div></aside>
+      <aside class="exhibitions" aria-label="展演選單"><h2><a href="index.html" aria-label="回到機率計算機">◀</a> 金橡果展演</h2><div id="poolMenu"></div><button class="game-tools-button" id="openGameTools" type="button" aria-haspopup="dialog">展演工具</button></aside>
       <div class="stage-scroll">
       <section class="stage bakery" id="stage" aria-label="展演獎池">
         <div class="scene-content">
@@ -45,14 +48,19 @@
     <div id="mobileVariants" class="mobile-variants" aria-label="展演配色"></div>
     <section class="details" aria-label="模擬工具">
       <div class="details-head"><div><strong id="progress">收集進度</strong><p id="spent"></p></div><div class="actions">
-        <button id="catalog" type="button">查看展品</button><button id="mobileCoupon" type="button">折扣券</button><button id="full" type="button">全螢幕</button><button id="rules" type="button">機率詳情</button><button id="history" type="button">抽取紀錄</button><button id="restart" type="button">重新試抽</button>
+        <button id="catalog" type="button">查看展品</button><button id="mobileCoupon" type="button">折扣券</button><button id="full" type="button">全螢幕</button><button id="rules" type="button">機率詳情</button><button id="soundToggle" type="button" aria-label="展演音效" aria-pressed="true">音效開啟</button><button id="history" type="button">抽取紀錄</button><button id="restart" type="button">重新試抽</button>
       </div></div>
       <p class="fineprint">非官方免費模擬。模擬資源可補滿，進度儲存在此瀏覽器。<button class="source-link" id="sources" type="button">畫面與資料來源</button></p>
     </section>
     <p id="message" role="status" class="status"></p>
     <noscript>請開啟 JavaScript 以使用模擬抽卡。</noscript>
   </main>
+  </div>
+  <dialog id="gameTools" aria-label="展演工具">
+    <div class="tools-heading"><h2>展演工具</h2><button id="closeGameTools" type="button">返回展演</button></div>
+    <div id="toolsContents"></div>
+  </dialog>
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-inner"><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalActions"></div></div></dialog>
-  <script src="pool-data.js"></script><script src="bakery-data.js"></script><script src="sim-art.js"></script><script src="pony-data.js"></script><script src="pony-art.js"></script><script src="sim-engine.js"></script><script src="simulator.js"></script>
+  <script src="pool-data.js"></script><script src="bakery-data.js"></script><script src="sim-art.js"></script><script src="pony-data.js"></script><script src="pony-art.js"></script><script src="sim-engine.js"></script><script src="sim-audio.js"></script><script src="simulator.js?v=20261129"></script>
 </body>
 </html>

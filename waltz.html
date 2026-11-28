@@ -8,18 +8,24 @@
     />
     <meta name="theme-color" content="#433444" />
     <title>零時圓舞曲｜心動小鎮模擬展演</title>
-    <link rel="stylesheet" href="waltz.css" />
+    <link rel="stylesheet" href="waltz.css?v=20261129" />
+    <link rel="stylesheet" href="landscape.css" />
+    <script src="landscape.js" defer></script>
     <script src="sim-engine.js" defer></script>
     <script src="waltz-assets/pools.js" defer></script>
     <script src="cream-waltz-assets/pools.js" defer></script>
-    <script src="waltz.js" defer></script>
+    <script src="waltz-assets/five-star.js" defer></script>
+    <script src="waltz.js?v=20261129" defer></script>
   </head>
-  <body>
+  <body class="repeating-game">
+    <div id="gameViewport">
     <main class="exhibition">
       <header>
         <a class="back" href="simulator.html" aria-label="返回模擬展演">‹</a>
         <h1>金橡果展演</h1>
         <span class="practice">模擬</span>
+        <button id="sound-main" class="waltz-sound" type="button" aria-pressed="true">音效開</button>
+        <button class="game-full-button" data-game-fullscreen type="button">全螢幕</button>
         <button
           id="wallet"
           class="wallet"
@@ -49,20 +55,33 @@
           ><button type="button" id="coupons">折扣券</button>
         </div>
       </footer>
-      <div id="opening" class="opening" hidden>
-        <video
-          id="film"
-          muted
-          playsinline
-          preload="none"
-          poster="waltz-assets/machine.webp"
-          src="waltz-assets/opening.webm"
-        ></video
-        ><button id="skip-now" type="button">跳過</button>
-      </div>
+      <section id="opening" class="opening" role="dialog" aria-modal="true" aria-label="展演抽取" hidden>
+        <video id="film" playsinline preload="none" poster="waltz-assets/machine.webp"></video>
+        <button id="reveal-item" class="reveal-item" type="button" hidden>
+          <span class="prize-light" aria-hidden="true"></span>
+          <img id="reveal-icon" alt="" />
+          <strong id="reveal-name"></strong>
+          <small>點擊繼續</small>
+        </button>
+        <section class="settlement" id="settlement" aria-label="恭喜獲得" hidden>
+          <div id="waltz-confetti" aria-hidden="true"></div>
+          <img class="ribbon" src="waltz-assets/reward-ribbon.webp" alt="恭喜獲得" />
+          <div id="prizes" class="final-prizes"></div>
+          <div id="collection-notice" aria-hidden="true"></div>
+          <div class="settle-actions">
+            <span id="prize-note" aria-live="polite"></span>
+            <div><button id="done" type="button">確定</button><button id="again" type="button">再次抽取</button></div>
+          </div>
+        </section>
+        <div class="replay-tools">
+          <button id="sound-now" class="waltz-sound" type="button" aria-pressed="true">音效開</button>
+          <button id="skip-now" type="button">跳過</button>
+        </div>
+      </section>
       <section id="quick-look" aria-label="展品預覽"></section>
     </main>
     <p id="message" role="status" aria-live="polite"></p>
+    </div>
     <dialog id="dialog">
       <div id="dialog-body"></div>
       <button id="close" class="close" type="button" aria-label="關閉">

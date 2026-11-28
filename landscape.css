@@ -1,0 +1,118 @@
+.game-tools-button, .game-full-button, .game-theme-label { display:none }
+.game-landscape {
+  --game-w:100dvw;
+  --game-h:100dvh;
+  --game-top:env(safe-area-inset-top,0px);
+  --game-right:env(safe-area-inset-right,0px);
+  --game-bottom:env(safe-area-inset-bottom,0px);
+  --game-left:env(safe-area-inset-left,0px);
+  background:#352f3b;
+  overflow:hidden;
+}
+.game-landscape body {margin:0;overflow:hidden;overscroll-behavior:none}
+.game-landscape #gameViewport {
+  box-sizing:border-box;
+  position:fixed;top:0;left:0;
+  width:var(--game-w);height:var(--game-h);
+  padding:var(--game-top) var(--game-right) var(--game-bottom) var(--game-left);
+  overflow:hidden;transform-origin:0 0;background:#352f3b;
+}
+@media (orientation:portrait) {
+  .game-landscape {
+    --game-w:100dvh;--game-h:100dvw;
+    --game-top:env(safe-area-inset-right,0px);--game-right:env(safe-area-inset-bottom,0px);
+    --game-bottom:env(safe-area-inset-left,0px);--game-left:env(safe-area-inset-top,0px);
+  }
+  .game-landscape #gameViewport {transform:translateX(100dvw) rotate(90deg)}
+  /* Native modal dialogs escape their ancestor's transform into the top layer. */
+  .game-landscape dialog[open] {
+    position:fixed;inset:50% auto auto 50%;margin:0;
+    transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
+  }
+}
+.game-landscape dialog[open] {
+  width:min(90%,600px);
+  width:min(calc(var(--game-w) - 44px - var(--game-left) - var(--game-right)),600px);
+  max-width:none;
+  max-height:calc(var(--game-h) - 32px - var(--game-top) - var(--game-bottom));
+  overscroll-behavior:contain;
+}
+.game-landscape #gameViewport .site-bar, .game-landscape #gameViewport .counter-bar,
+.game-landscape #gameViewport .mobile-variants,.game-landscape #gameViewport #leaveFull {display:none}
+.game-landscape #game {position:relative;padding:0;margin:0;width:100%;height:100%;max-width:none}
+.game-landscape .cabinet {
+  display:grid;grid-template-columns:clamp(115px,18%,215px) minmax(0,1fr);
+  width:100%;height:100%;max-width:none;border-radius:0;box-shadow:none;
+}
+.game-landscape .stage-scroll {
+  grid-column:2;display:grid;place-items:center;min-width:0;min-height:0;
+  container-type:size;
+}
+.game-landscape .cabinet .stage {
+  width:min(100cqw,calc(100cqh * 1.77778));height:auto;
+  border-radius:0;box-shadow:none;
+}
+.game-landscape .cabinet .stage.bakery {width:min(100cqw,calc(100cqh * 1.74742))}
+.game-landscape .cabinet[data-family=pony]::before {background:linear-gradient(90deg,#43364c63,transparent 56%),var(--edge-scene) center/cover;filter:blur(9px)}
+.game-landscape .cabinet[data-family=pony] .stage-scroll {grid-column:1/-1}
+.game-landscape .cabinet .exhibitions {
+  position:absolute;inset:0 auto 0 0;z-index:3;
+  width:clamp(115px,18%,215px);padding:4px 0 0;
+  display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);justify-content:stretch;overflow:hidden;
+}
+.game-landscape .cabinet[data-family=pony] .exhibitions {background:linear-gradient(90deg,#3c355888,#49415a29)}
+.game-landscape .exhibitions h2 {padding:2px 4%;margin:0;font-size:clamp(12px,3vmin,17px)}
+.game-landscape .exhibitions h2 a {min-width:36px;min-height:36px}
+.game-landscape #poolMenu {position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.game-landscape .exhibition-group {margin-left:6%;padding-bottom:8px}
+.game-landscape .exhibition-group h3 {font-size:12px}
+.game-landscape .exhibition-group :is(a,button) {font-size:13px;min-height:38px;padding:5px;line-height:1.2}
+.game-landscape .game-tools-button {display:block;margin:4px 6%;min-height:36px;cursor:pointer;color:#473d54;font:700 .88rem/1.2 system-ui;border:1px solid #fffe;border-radius:18px;background:#fff4dbed}
+.game-landscape .cabinet .wallet {position:absolute;z-index:5;top:4px;right:1%;gap:4px;background:none;padding:0}
+.game-landscape .wallet button {min-height:32px;min-width:0;background:#fffaebed;color:#655362;font-size:13px;padding:0 6px 0 1px}
+.game-landscape .wallet img {height:22px;width:22px}
+.game-landscape .scene-tools button {min-width:32px}
+.game-landscape .scene-actions .draw-btn {min-height:32px;font-size:max(14px,2.35cqw)}
+.game-landscape .scene-actions .skip {min-height:32px;font-size:max(11px,1.5cqw)}
+.game-landscape .scene-actions .skip input {min-width:14px;min-height:14px}
+.game-landscape #game .status:not(:empty) {position:absolute;z-index:5;bottom:10%;left:25%;right:10%;text-align:center;padding:4px 10px;border-radius:12px;background:#fff9ebf2;color:#67496e}
+.game-landscape dialog.draw-confirm {width:min(calc(var(--game-w) * .72),465px)}
+.game-landscape .draw-confirm .modal-inner {padding:18px 5%}
+.game-landscape .result .modal-inner {padding:14px 18px}
+.game-landscape #gameTools {padding:14px 18px;background:var(--panel);color:var(--ink)}
+.tools-heading {display:flex;align-items:center;justify-content:space-between;gap:15px}
+.tools-heading button {min-height:40px;border:0;border-radius:18px;padding:5px 14px;background:#8ee1d3;color:#254d4b}
+.tools-heading h2 {margin:0;color:var(--ink)}
+.game-landscape #gameTools .theme-choice {display:flex;align-items:center;gap:8px;margin-top:10px}
+.game-landscape #gameTools .game-theme-label {display:inline}
+.game-landscape #gameTools .details {display:block;border:0;padding:0;margin-top:12px;background:transparent}
+.game-landscape #gameTools .details-head {display:block}
+.game-landscape #gameTools .actions {margin-top:12px}
+.game-landscape #gameTools .fineprint {font-size:13px}
+.game-landscape .repeating-game .exhibition {height:100%;min-height:0}
+.game-landscape .repeating-game .stage {min-height:0}
+.game-landscape .repeating-game header,.game-landscape .repeating-game footer {padding:2px 8px;gap:6px;flex-shrink:0}
+.game-landscape .repeating-game header h1 {font-size:clamp(15px,3vmin,22px)}
+.game-landscape .repeating-game :is(.back,header .wallet) {min-height:36px;height:36px}
+.game-landscape .repeating-game .back {width:36px}
+.game-landscape .game-full-button {display:block;min-height:34px;border:1px solid #fffa;border-radius:16px;color:white;background:#3f4457b3;font-size:13px;padding:0 9px}
+.game-landscape .repeating-game .stage nav {top:3%;max-height:94%;gap:3px}
+.game-landscape .repeating-game .stage nav button {min-height:35px;padding:5px 7px;font-size:13px}
+.game-landscape .repeating-game .stage-tools {bottom:4px;right:6px}
+.game-landscape .repeating-game .stage-tools button,.game-landscape .repeating-game .utilities button {min-height:32px;font-size:13px;padding:4px 8px}
+.game-landscape .repeating-game .utilities,.game-landscape .repeating-game .draw-controls {gap:5px}
+.game-landscape .repeating-game .draw {min-height:38px;min-width:90px;font-size:14px;padding:2px 6px}
+.game-landscape .repeating-game .status {padding-left:62px;font-size:12px}
+.game-landscape .repeating-game .status strong,.game-landscape .repeating-game .status span {font-size:12px}
+.game-landscape .repeating-game #milestone {width:58px;font-size:12px;min-height:35px}
+.game-landscape .repeating-game .utilities label {font-size:13px;min-height:35px}
+.game-landscape .repeating-game .status:empty {display:none}
+.game-landscape .repeating-game #message {bottom:16%;left:50%}
+.game-landscape .repeating-game dialog:not(.reward) {padding-block:16px}
+.game-landscape .repeating-game .reward-card {padding:3px;font-size:12px}
+.game-landscape .repeating-game .reward-card img {height:min(48px,12vmin)}
+.game-landscape [hidden] {display:none!important}
+@media (orientation:portrait) and (max-height:735px), (orientation:landscape) and (max-width:735px) {
+  .game-landscape .repeating-game footer .utilities {position:absolute;bottom:calc(100% + 6px);left:8px;color:white;text-shadow:0 1px 3px #433743}
+  .game-landscape .repeating-game footer .utilities label {padding:2px 8px;background:#43394ac7;border-radius:16px}
+}

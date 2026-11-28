@@ -26,7 +26,7 @@
   colorChoices.set(pool.id, variant);
   let busy = false;
   let skipConfirmation = false;
-  let animationSkip = false;
+
   let focusBeforeDialog;
   let state;
   const variants = () => artFor(pool.id).variants;
@@ -39,7 +39,7 @@
   const currencyImg = name => '<img class="currency-icon" src="' + (simCurrencyArt[name] || simCurrencyArt['展演通票']) + '" alt="' + name + '">';
   const pct = value => value.toFixed(4) + '%';
   const action = (text, fn, primary = false) => ({text, fn, primary});
-  const dismiss = () => modal.close();
+  const dismiss = () => { acknowledgeReceipt(); modal.close(); };
   const done = () => action('關閉', dismiss, true);
 
   for (const option of choices) $('pool').add(new Option(option.title, option.id));
@@ -124,7 +124,13 @@
     $('slots').replaceChildren(...nodes);
   }
 
+  function updateWallet(view) {
+    $('wallet').innerHTML = wallets.filter(([key]) => key === 'hearts' || (view.payment ?
+      key === 'tickets' || (key === 'limitedTickets' && view.wallet.limitedTickets > 0) : key === 'crystals')).map(([key,name]) => '<button type="button" title="開啟模擬錢包" aria-label="模擬' + name + '餘額 ' + view.wallet[key] + '，開啟錢包">' + currencyImg(name) + view.wallet[key].toLocaleString('zh-TW') + (key === 'limitedTickets' ? ' ◷' : ' ＋') + '</button>').join('');
+  }
+
   function render() {
+    if (activeNotice && activeNotice.dataset.box !== pool.id + ':' + variant) clearNotice();
     state = HeartopiaSim.view(pool, variant, couponChoice);
     const bakery = isBakery();
     const boards = {
@@ -151,7 +157,10 @@
       logo.alt = pool.title;
       $('title').replaceChildren(logo);
     }
-    document.querySelector('.cabinet').dataset.family = family;
+    const cabinet = document.querySelector('.cabinet');
+    cabinet.dataset.family = family;
+    cabinet.style.setProperty('--edge-scene', 'url(sim-assets/' + board + '.webp)');
+    cabinet.querySelector('.exhibitions h2 a').href = $('toCalculator').href;
     const groups = [['焦香糖餅屋',bakeryPools], ['果核空間',pools], ['雙曜小馬',ponyPools.slice(0,2)], ['虹能小馬',ponyPools.slice(2)]];
     if (!$('poolMenu').children.length) {
       $('poolMenu').innerHTML = groups.map(([title, group]) =>
@@ -174,8 +183,7 @@
     const hours = Math.floor((ends - Date.now()) / 3600000);
     $('period').textContent = hours >= 0 ? Math.floor(hours / 24) + '天' + hours % 24 + '小時' : '展演回顧';
     $('coupon').hidden = $('mobileCoupon').hidden = !state.payment;
-    $('wallet').innerHTML = wallets.filter(([key]) => key === 'hearts' || (state.payment ?
-      key === 'tickets' || (key === 'limitedTickets' && state.wallet.limitedTickets > 0) : key === 'crystals')).map(([key,name]) => '<button type="button" title="開啟模擬錢包" aria-label="模擬' + name + '餘額 ' + state.wallet[key] + '，開啟錢包">' + currencyImg(name) + state.wallet[key].toLocaleString('zh-TW') + (key === 'limitedTickets' ? ' ◷' : ' ＋') + '</button>').join('');
+    updateWallet(state);
     renderVariants();
     renderSlots();
     $('draw').innerHTML = state.complete ? '已集齊' : currencyImg(state.currency) + (state.coupon ? '<del>' + state.baseCost + '</del> ' : '') + state.cost + ' 抽取';
@@ -216,41 +224,195 @@
     dialog(item.name, '<div class="receipt"><div class="reward-grid"><div class="reward"><img src="' + getSimItemIcon(pool,item,variant) + '" alt=""></div></div><p>' + item.type + ' ・ ' + (state.obtained.includes(id) ? '已取得' : '尚未取得') + '</p><p>當前抽到機率 ' + pct(rate.direct) + '<br>含大獎贈送 ' + pct(rate.inclusive) + '</p></div>');
   }
 
-  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function animate(before, itemId) {
-    if ($('skip').checked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cells = [...$('slots').children].filter(btn => !before.obtained.includes(btn.dataset.item));
-    const winner = cells.find(btn => btn.dataset.item === itemId);
-    if (!winner) return;
+  const soundFamily = () => isPony() ? 'pony' : isBakery() ? 'bakery' : 'moon';
+  let leavingPage = false;
+  const sound = phase => {
+    if (!document.hidden && !leavingPage) window.HeartopiaAudio?.play(phase);
+  };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let currentRoll = null;
+  let noticeTimers = [];
+  let activeNotice;
+
+  function clearNotice() {
+    noticeTimers.forEach(clearTimeout);
+    noticeTimers = [];
+    activeNotice?.remove();
+    activeNotice = null;
+  }
+
+  // The bakery path starts at the bread on the far left and ends at the upper-right hat.
+  // The moon board scans each row left to right; the pony prizes form a single arc.
+  function rollFrames(before, itemId) {
+    const slots = [...$('slots').children];
+    const path = isBakery() ? [8,9,7,3,1,0,2,4,6,5].map(i => slots[i]) : slots;
+    const remaining = path.filter(cell => !before.obtained.includes(cell.dataset.item));
+    const win = remaining.find(cell => cell.dataset.item === itemId);
+    if (!win) return null;
+
+    // Transient light crosses checked frames in the fast passes. The final passes
+    // slow down across remaining prizes and can only land on the committed item.
+    const finish = remaining.slice(0, remaining.indexOf(win) + 1);
+    const cells = remaining.length === 1 ? [win] : [...path, ...path, ...remaining, ...finish];
+    const sweep = remaining.length === 1 ? 200 : isBakery() ? 3290 : isPony() ? 2010 : 2890;
+    const weights = cells.map((_, i) => {
+      const progress = i / Math.max(1, cells.length - 1);
+      return 46 + 32 * (1 - Math.min(1, i / 4)) + 190 * progress ** 8;
+    });
+    const sum = weights.reduce((total, weight) => total + weight, 0);
+    let at = 0;
+    const start = weights.map(weight => {
+      const timestamp = at;
+      at += sweep * weight / sum;
+      return timestamp;
+    });
+    return {cells, start, sweep, win};
+  }
+
+  function addBurst(cell) {
+    const particles = document.createElement('span');
+    particles.className = 'landing-particles';
+    particles.setAttribute('aria-hidden', 'true');
+    const offsets = [[-43,-22],[-31,33],[11,43],[43,28],[38,-25],[13,-41],[-46,9],[39,7]];
+    for (const [i, [x,y]] of offsets.entries()) {
+      const fleck = document.createElement('i');
+      fleck.className = ['diamond','ring','star','diamond','star','ring','ring','star'][i];
+      fleck.style.setProperty('--dx', x + '%');
+      fleck.style.setProperty('--dy', y + '%');
+      fleck.style.setProperty('--start', (i % 3) * 42 + 'ms');
+      particles.append(fleck);
+    }
+    cell.append(particles);
+    return particles;
+  }
+
+  function animate(before, itemId) {
+    if (document.hidden || leavingPage || $('skip').checked || reducedMotion.matches) return Promise.resolve();
+    const sequence = rollFrames(before, itemId);
+    if (!sequence) return Promise.resolve();
+    const {cells, start, sweep, win} = sequence;
+    const stage = $('stage');
+    const controller = new AbortController();
+    currentRoll = controller;
     $('draw').disabled = true;
-    $('draw').textContent = '抽取中…';
-    const winnerIndex = cells.indexOf(winner);
-    const steps = Math.max(16, 2 * cells.length + 3);
-    const start = (winnerIndex - (steps - 1) % cells.length + cells.length) % cells.length;
-    for (let step = 0; step < steps && !animationSkip; step++) {
-      const cell = cells[(start + step) % cells.length];
-      cell.classList.add('lit');
-      const progress = step / (steps - 1);
-      await delay(65 + 200 * progress ** 3);
-      cell.classList.remove('lit');
-    }
-    if (!animationSkip) {
-      winner.classList.add('lit','winner');
-      await delay(520);
-      winner.classList.remove('lit','winner');
-    }
+    stage.dataset.drawPhase = 'sweep';
+    return new Promise(resolve => {
+      const began = performance.now();
+      let next = 0, request, flash;
+      const finish = () => {
+        controller.signal.removeEventListener('abort', finish);
+        cancelAnimationFrame(request);
+        flash?.remove();
+        for (const cell of cells) cell.classList.remove('lit','afterglow','winner');
+        delete stage.dataset.drawPhase;
+        if (currentRoll === controller) currentRoll = null;
+        resolve();
+      };
+      controller.signal.addEventListener('abort',finish,{once:true});
+      function tick(now) {
+        const elapsed = now - began;
+        const previous = next;
+        while (next < start.length && start[next] <= elapsed) {
+          cells[next - 2]?.classList.remove('afterglow');
+          if (next) {
+            cells[next - 1].classList.remove('lit');
+            cells[next - 1].classList.add('afterglow');
+          }
+          cells[next].classList.remove('afterglow');
+          cells[next++].classList.add('lit');
+        }
+        if (next !== previous && elapsed < sweep) sound('tick');
+        if (elapsed >= sweep && !flash) {
+          for (const cell of cells) cell.classList.remove('lit','afterglow');
+          stage.dataset.drawPhase = 'landing';
+          win.classList.add('winner');
+          flash = addBurst(win);
+          sound('hit');
+        }
+        if (elapsed >= sweep + 665 && stage.dataset.drawPhase === 'landing') {
+          stage.dataset.drawPhase = 'settle';
+          win.classList.remove('winner');
+          if (!win.querySelector('.check')) {
+            win.classList.add('obtained');
+            const mark = document.createElement('span');
+            mark.className = 'check';
+            mark.setAttribute('aria-hidden','true');
+            mark.textContent = '✓';
+            win.append(mark);
+          }
+        }
+        if (elapsed >= sweep + 995) finish();
+        else request = requestAnimationFrame(tick);
+      }
+      request = requestAnimationFrame(tick);
+    });
+  }
+
+  function collectionNotice(result) {
+    clearNotice();
+    if (document.hidden || leavingPage) return;
+    const notice = document.createElement('aside');
+    notice.className = 'collection-notice';
+    notice.setAttribute('aria-label','新增圖鑑');
+    const vehicle = isPony() && result.itemId === grand();
+    notice.dataset.box = pool.id + ':' + variant;
+    notice.innerHTML = '<strong class="collection-heading"><img alt="" src="sim-assets/collection-' +
+      (vehicle ? 'other' : 'shirt') + '.webp"> ' + (vehicle ? '其他收藏' : '服裝造型') + '</strong>';
+    activeNotice = notice;
+    $('modalBody').append(notice);
+    const noticePeriod = reducedMotion.matches ? 0 : 180;
+    result.granted.forEach((id,i) => {
+      const item = itemFor(id);
+      const picture = getSimItemIcon(pool,item,variant);
+      const add = () => {
+        const card = document.createElement('div');
+        card.className = 'collection-entry';
+        card.innerHTML = '<img alt="" src="' + picture + '"><span>' + item.name + '</span><small>新圖鑑！</small>';
+        notice.append(card);
+        if (notice.children.length > 5) notice.children[1].remove();
+      };
+      if (i * noticePeriod === 0) add();
+      else noticeTimers.push(setTimeout(add,i * noticePeriod));
+    });
+    noticeTimers.push(setTimeout(() => sound('collection'),2850));
+    noticeTimers.push(setTimeout(clearNotice,Math.max(4350,noticePeriod*result.granted.length + 2650)));
+  }
+
+  function showReceipt(result) {
+    const jackpot = result.itemId === grand();
+    const rewards = result.granted.map((id,i) => {
+      const item = itemFor(id);
+      const description = item.name + (i ? '（大獎贈送）' : '');
+      return '<button type="button" class="reward" aria-label="' + description + '" data-name="' + description + '">' +
+        '<img src="' + getSimItemIcon(pool,item,variant) + '" alt="' + description + '"></button>';
+    }).join('');
+    const confetti = jackpot && !reducedMotion.matches ? '<div class="confetti" aria-hidden="true">' +
+      Array.from({length:38}, (_,i) => '<i style="--x:' + (i*37%103) + '%;--delay:' + (i%7)*.055 +
+        's;--tilt:' + (i*29) + 'deg;--c:' + ['#ffa341','#ff7457','#75d7a8','#73b8ed','#ffde4f'][i%5] +
+        ';--drift:' + ((i*59%150)-75) + 'px"></i>').join('') + '</div>' : '';
+    dialog(jackpot ? '恭喜！' : '獲得物品', confetti + '<div class="reward-field"><div class="reward-grid" style="--columns:' +
+      Math.min(4,result.granted.length) + '">' + rewards + '</div></div>',
+      [action('點擊空白區域關閉',dismiss)], jackpot ? 'result jackpot' : 'result');
+    const close = $('modalActions').firstElementChild;
+    close.setAttribute('aria-label','收下');
+    close.focus({preventScroll:true});
+    modal.dataset.receipt = soundFamily();
+    collectionNotice(result);
+    sound(jackpot ? 'jackpot' : 'reveal');
   }
 
   async function draw(quote, quotedCost) {
     if (busy) return;
     busy = true;
-    animationSkip = false;
+    window.HeartopiaAudio?.unlock();
+    clearNotice();
     if (modal.open) dismiss();
     const before = state;
     $('pool').disabled = true;
     $('draw').disabled = true;
     $('message').textContent = '';
     try {
+      sound('confirm');
       const result = await HeartopiaSim.draw(pool,variant,quote,couponChoice,quotedCost);
       if (!result.ok) {
         render();
@@ -258,18 +420,10 @@
         else $('message').textContent = '這個配色的進度已更新，請查看目前的抽取費用。';
         return;
       }
+      updateWallet(HeartopiaSim.view(pool,variant,couponChoice));
       await animate(before,result.itemId);
       render();
-      const rewards = result.granted.map((id,i) => {
-        const item = itemFor(id);
-        return '<div class="reward"><img src="' + getSimItemIcon(pool,item,variant) + '" alt=""><div>' + item.name + '</div>' + (i ? '<em>大獎贈送</em>' : '') + '</div>';
-      }).join('');
-      const jackpot = result.itemId === grand();
-      const confetti = jackpot ? '<div class="confetti" aria-hidden="true">' + Array.from({length:24}, (_,i) =>
-        '<i style="--x:' + (i*47%100) + '%;--delay:' + (i%9)*-.21 + 's;--tilt:' + (i*29) + 'deg;--c:' + ['#ffba4a','#fd8798','#76d8c4','#a99ce9'][i%4] + '"></i>').join('') + '</div>' : '';
-      dialog(jackpot ? '恭喜！' : '獲得物品', confetti + '<div class="reward-grid">' + rewards + '</div><p class="center modal-note">' +
-        (result.itemId === grand() ? '抽中大獎！此配色已集齊。' : boxName()) +
-        '</p><p class="center modal-note">點擊空白處關閉</p>', [action('收下',dismiss,true)], jackpot ? 'result jackpot' : 'result');
+      showReceipt(result);
     } catch {
       $('message').textContent = '無法顯示本次結果，請查看抽取紀錄及目前餘額。';
     } finally {
@@ -281,17 +435,21 @@
 
   $('draw').onclick = () => {
     if (busy || state.complete) return;
+    window.HeartopiaAudio?.unlock();
+    clearNotice();
     if (state.balance < state.cost) return wallet('模擬餘額不足，可以免費補滿。');
     const quoted = state.drawCount;
     const quotedCost = state.cost;
     if (skipConfirmation && !state.coupon) return draw(quoted, quotedCost);
-    const discount = state.coupon ? '<p class="center discount">' + state.coupon.name +
-      '　<del>' + state.baseCost + '</del> → ' + state.cost + ' 張</p>' : '';
-    dialog('確定進行1次展演紀念品抽取嗎', '<p class="center"><span class="price-pill">' +
-      currencyImg(state.currency) + state.cost + '</span></p>' + discount +
+    const promptOption = skipConfirmation && state.coupon ? '' :
       '<label class="no-prompt"><input id="noConfirm" type="checkbox"' + (skipConfirmation ? ' checked' : '') +
-      '> 本次登入不再提示</label>',
-      [action('取消',dismiss), action('確定',() => {skipConfirmation = $('noConfirm').checked;
+      '> 本次登入不再提示</label>';
+    const discount = state.coupon ? '<p class="center discount"><span>♧ ' + state.coupon.name + '</span></p>' : '';
+    sound('prompt');
+    dialog('確定進行1次展演紀念品抽取嗎', discount + '<p class="center"><span class="price-pill">' +
+      currencyImg(state.currency) + state.cost + (state.coupon ? ' <del>' + state.baseCost + '</del>' : '') + '</span></p>' +
+      promptOption,
+      [action('取消',dismiss), action('確定',() => {skipConfirmation = $('noConfirm')?.checked ?? skipConfirmation;
         try {sessionStorage.setItem('heartopia.sim.noConfirm', skipConfirmation ? '1' : '0');} catch {}
         draw(quoted,quotedCost);},true)], 'draw-confirm');
   };
@@ -305,7 +463,10 @@
       [action('取消',dismiss), action('確定',() => {couponChoice = $('modalBody').querySelector(':checked').value;render();dismiss();},true)]);
   };
   $('skip').onchange = () => {
-    animationSkip = $('skip').checked;
+    if ($('skip').checked && currentRoll) {
+      window.HeartopiaAudio?.stop();
+      currentRoll.abort();
+    }
     try {localStorage.setItem('heartopia.sim.skip', $('skip').checked ? '1':'0');} catch {}
   };
   $('history').onclick = () => {
@@ -327,9 +488,18 @@
   $('sources').onclick = () => {
     if (busy) return;
     const art = artFor(pool.id);
-    const playVideo = isPony() ? art.gameplay || art.announcement : isBakery() ? 'https://www.youtube.com/watch?v=ktnFTW9CeqE&t=16s' : 'https://www.youtube.com/watch?v=dQeQAtECFSA&t=40s';
-    dialog('畫面與資料來源', '<p>本頁依遊戲截圖、展品圖及實機錄影重建。背景遮擋處經補繪，亮框與領獎轉場由網頁重製。</p>' +
-      '<ul><li><a target="_blank" rel="noopener" href="' + playVideo + '">' + (isPony() ? '小馬展演實機參考' : '繁中玩家抽卡實錄（含抽取與領獎）') + '</a></li><li><a target="_blank" rel="noopener" href="' + art.announcement + '">心動小鎮台灣官方展演影片</a></li><li><a target="_blank" rel="noopener" href="' + art.probabilitySource + '">官方逐抽機率公告</a></li><li><a target="_blank" rel="noopener" href="' + art.catalog + '">繁中展品圖鑑與逐抽消耗</a></li></ul><p class="modal-note">遊戲美術與名稱歸原權利人。本站提供免費模擬體驗。</p>');
+    const clips = {
+      bread: ['ktnFTW9CeqE',19], cream: ['z65sBNyvUbs',119],
+      blade: ['dQeQAtECFSA',103], book: ['dQeQAtECFSA',42],
+      celestia: ['o2TlG6nUFGk',790], luna: ['o2TlG6nUFGk',1040],
+      twilight: ['5Xx2aNE6Cws',4621], applejack: ['5Xx2aNE6Cws',4833],
+      fluttershy: ['2iZ91aNSvZg',920], rarity: ['2iZ91aNSvZg',1195],
+      pinkie: ['2iZ91aNSvZg',1492], dash: ['BtBJfUj5AiM',56]
+    };
+    const [video, seconds] = clips[pool.id];
+    const playVideo = 'https://www.youtube.com/watch?v=' + video + '&t=' + seconds + 's';
+    dialog('畫面與資料來源', '<p>舞台與領獎標題取自遊戲圖像，遮擋處經補繪。亮框、閃光、彩紙與通知依實機錄影重製，抽取音效採用遊戲短音。不同錄影可見的動畫長度略有差異。</p>' +
+      '<ul><li><a target="_blank" rel="noopener" href="' + playVideo + '">' + pool.title + ' 繁中實抽</a></li><li><a target="_blank" rel="noopener" href="'  + art.announcement + '">心動小鎮台灣官方展演影片</a></li><li><a target="_blank" rel="noopener" href="' + art.probabilitySource + '">官方逐抽機率公告</a></li><li><a target="_blank" rel="noopener" href="' + art.catalog + '">繁中展品圖鑑與逐抽消耗</a></li></ul><p class="modal-note">遊戲美術與名稱歸原權利人。本站提供免費模擬體驗。</p>');
   };
   $('slots').onclick = event => {
     const item = event.target.closest('[data-item]');
@@ -375,15 +545,6 @@
   };
   $('mobileCoupon').onclick = () => $('coupon').click();
   $('preview').onclick = () => $('catalog').click();
-  $('full').hidden = !document.fullscreenEnabled;
-  $('full').onclick = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch { $('message').textContent = '此瀏覽器無法切換全螢幕，可將手機橫放以放大獎池。'; }
-  };
-  $('leaveFull').onclick = () => document.exitFullscreen();
-  document.addEventListener('fullscreenchange', () => {$('full').textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';});
   $('pool').onchange = () => {
     const standard = standardPools.find(([id]) => $('pool').value === 'waltz-' + id);
     if (standard) {location.href = 'waltz.html?pool=' + standard[0];return;}
@@ -396,14 +557,32 @@
   modal.onclick = event => {
     if (event.target === modal || (modal.classList.contains('result') && !event.target.closest('button'))) dismiss();
   };
-  modal.onclose = () => {if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus({preventScroll:true});};
+  function acknowledgeReceipt() {
+    if (!modal.dataset.receipt) return;
+    sound('claim');
+    delete modal.dataset.receipt;
+    if (activeNotice) $('stage').append(activeNotice);
+  }
+  modal.onclose = () => {
+    if (modal.open) return;
+    acknowledgeReceipt();
+    if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus({preventScroll:true});
+  };
+  function stopPresentationSound() {
+    clearNotice();
+    currentRoll?.abort();
+    window.HeartopiaAudio?.stop();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPresentationSound(); });
+  window.addEventListener('pagehide', () => { leavingPage = true; stopPresentationSound(); });
+  window.addEventListener('pageshow', () => { leavingPage = false; });
   function revealSelectedExhibition() {
-    const nav = $('poolMenu').parentElement;
+    const nav = document.documentElement.classList.contains('game-landscape') ? $('poolMenu') : $('poolMenu').parentElement;
     const selected = $('poolMenu').querySelector('button[aria-pressed=true]');
     if (!selected || !nav.clientHeight) return;
-    const offset = selected.getBoundingClientRect().top - nav.getBoundingClientRect().top;
-    if (offset + selected.offsetHeight > nav.clientHeight || offset < 0) {
-      nav.scrollTop += offset - nav.clientHeight / 2 + selected.offsetHeight / 2;
+    const offset = selected.offsetTop - nav.scrollTop;
+    if (offset < 0 || offset + selected.offsetHeight > nav.clientHeight) {
+      nav.scrollTop += offset - (nav.clientHeight - selected.offsetHeight) / 2;
     }
   }
   window.addEventListener('storage', event => {

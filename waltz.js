@@ -176,8 +176,17 @@
       ? "https://town.starforce.tw/news?id=k4yyjv4LTfUT"
       : "https://heartopia.xd.com/news?id=6i1qrv28wuDx&amp;lang=zh-TW";
     const footage = isCream()
-      ? "https://www.youtube.com/watch?v=ysmH6WIIrIk"
+      ? "https://www.youtube.com/watch?v=ysmH6WIIrIk&amp;t=" +
+        (pool.id === "cream-finale" ? 168 : 1) +
+        "s"
       : "https://www.youtube.com/watch?v=-Uj3E8ML05M&amp;t=2240s";
+    const sceneSources = {
+      dancer: ["CkEwr9Z4VN4", 733, "舞者舞台（日文實機）"],
+      guard: ["CkEwr9Z4VN4", 572, "衛兵舞台（日文實機）"],
+      stage: ["CkEwr9Z4VN4", 200, "幕啟舞台（日文實機）"],
+      "cream-concerto": ["H48Bs1DRm1c", 71, "樂饗舞台（簡中實機）"],
+    };
+    const extra = sceneSources[pool.id];
     openDialog(
       "<h2>" +
         pool.name +
@@ -200,10 +209,22 @@
         '<a href="' +
         footage +
         '" target="_blank" rel="noopener">繁中實機舞台</a>' +
-        '<a href="https://www.youtube.com/watch?v=CkEwr9Z4VN4&amp;t=8s" target="_blank" rel="noopener">實機展演動畫</a>' +
+        (extra
+          ? '<a href="https://www.youtube.com/watch?v=' +
+            extra[0] +
+            "&amp;t=" +
+            extra[1] +
+            's" target="_blank" rel="noopener">' +
+            extra[2] +
+            "</a>"
+          : "") +
+        '<a href="https://www.youtube.com/watch?v=ysmH6WIIrIk&amp;t=53s" target="_blank" rel="noopener">繁中十連抽・五星翻牌</a>' +
+        '<a href="https://www.youtube.com/watch?v=ysmH6WIIrIk&amp;t=133s" target="_blank" rel="noopener">繁中單抽・普通展品</a>' +
+        '<a href="https://www.youtube.com/watch?v=ysmH6WIIrIk&amp;t=182s" target="_blank" rel="noopener">繁中十連抽・四星翻牌</a>' +
         '<a href="https://tidebell.com/events/' +
         wiki +
         '" target="_blank" rel="noopener">重複票根資料</a></p>' +
+        "<p>六館共用金橡果開盒與翻牌動畫，影像取自「奶油華爾滋」繁中實抽。展品亮相與結算畫面會依你的抽取結果即時組合。</p>" +
         '<p class="rules-links"><a href="simulator.html">所有展演</a><a href="index.html">機率計算機</a></p>',
     );
   }
@@ -380,74 +401,324 @@
     } catch {}
   };
 
-  let endAnimation;
-  $("skip-now").onclick = () => endAnimation?.();
-  async function animateDraw() {
-    if (
-      $("skip").checked ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const movie = $("film");
-    $("opening").hidden = false;
-    $("skip-now").focus();
-    await new Promise((resolve) => {
-      let done = false;
-      let timeout;
-      endAnimation = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(timeout);
-        movie.pause();
+  const overlay = $("opening");
+  const film = $("film");
+  const soundKey = "heartopia.sim.sound";
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const cue = new Audio();
+  const confirmCue = new Audio();
+  cue.volume = 0.6;
+  confirmCue.volume = cue.volume;
+  film.volume = 0.65;
+  let soundOn = true;
+  let blockedAudio = false;
+  let skipRequested = false;
+  let finishPhase;
+  let settlementBatch = 1;
+  let settlementQuote;
+  let previousFocus;
+
+  function readSound() {
+    try {
+      soundOn = !["off", "false", "0"].includes(localStorage.getItem(soundKey));
+    } catch {}
+  }
+  function soundLabels() {
+    [$("sound-main"), $("sound-now")].forEach((button) => {
+      button.textContent = soundOn && !blockedAudio ? "音效開" : "音效關";
+      button.setAttribute("aria-pressed", String(soundOn && !blockedAudio));
+      button.setAttribute(
+        "aria-label",
+        soundOn && !blockedAudio ? "關閉模擬音效" : "開啟模擬音效",
+      );
+    });
+    film.muted = !soundOn || blockedAudio;
+    cue.muted = !soundOn || blockedAudio;
+    confirmCue.muted = cue.muted;
+  }
+  function toggleSound() {
+    soundOn = blockedAudio || !soundOn;
+    blockedAudio = false;
+    try {
+      localStorage.setItem(soundKey, soundOn ? "on" : "off");
+    } catch {}
+    if (!soundOn) {
+      cue.pause();
+      confirmCue.pause();
+    }
+    soundLabels();
+  }
+  readSound();
+  soundLabels();
+  $("sound-main").onclick = toggleSound;
+  $("sound-now").onclick = toggleSound;
+  window.addEventListener("storage", (event) => {
+    if (event.key === soundKey || event.key === null) {
+      readSound();
+      blockedAudio = false;
+      soundLabels();
+    }
+  });
+  function playCue(src, player = cue) {
+    player.pause();
+    if (!soundOn || blockedAudio || document.hidden) return;
+    player.src = src;
+    player.currentTime = 0;
+    player.play().catch(() => {});
+  }
+  function skipSequence() {
+    skipRequested = true;
+    cue.pause();
+    finishPhase?.();
+  }
+  $("skip-now").onclick = skipSequence;
+  reducedMotion.addEventListener("change", (event) => {
+    if (event.matches && !overlay.hidden) skipSequence();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !overlay.hidden) skipSequence();
+  });
+  window.addEventListener("pagehide", () => {
+    cue.pause();
+    confirmCue.pause();
+    film.pause();
+  });
+  function overlayActive(open) {
+    for (const element of overlay.parentElement.children) {
+      if (element !== overlay) element.inert = open;
+    }
+    overlay.hidden = !open;
+  }
+  overlay.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if ($("settlement").hidden) skipSequence();
+      else closeRewards();
+    } else if (event.key === "Tab") {
+      const buttons = Array.from(overlay.querySelectorAll("button")).filter(
+        (b) => b.getClientRects().length,
+      );
+      if (!buttons.length) return;
+      if (event.shiftKey && document.activeElement === buttons[0]) {
+        event.preventDefault();
+        buttons.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === buttons.at(-1)) {
+        event.preventDefault();
+        buttons[0].focus();
+      }
+    }
+  });
+
+  // Machine and turning-card movies contain only the matching local game SFX.
+  // Decode failure skips straight to the drawn items, without spending again.
+  function playFilm(name) {
+    if (skipRequested) return Promise.resolve();
+    film.hidden = false;
+    $("reveal-item").hidden = true;
+    film.src = "waltz-assets/" + name + ".mp4";
+    cue.pause();
+    return new Promise((resolve) => {
+      let finished = false;
+      let watchdog;
+      let lastTime = 0;
+      const checkPlayback = () => {
+        if (film.currentTime <= lastTime) return;
+        lastTime = film.currentTime;
+        clearTimeout(watchdog);
+        watchdog = setTimeout(finish, 6500);
+      };
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(watchdog);
+        film.ontimeupdate = null;
+        film.onended = null;
+        film.onerror = null;
+        film.pause();
+        film.hidden = true;
+        finishPhase = undefined;
         resolve();
       };
-      timeout = setTimeout(endAnimation, 7500);
-      movie.onended = endAnimation;
-      movie.onerror = endAnimation;
-      movie.currentTime = 0;
-      movie.play().catch(endAnimation);
+      finishPhase = finish;
+      film.onerror = finish;
+      film.onended = finish;
+      film.ontimeupdate = checkPlayback;
+      watchdog = setTimeout(finish, 6500);
+      film.play().catch((error) => {
+        if (finished) return;
+        if (error.name !== "NotAllowedError" || film.muted) {
+          finish();
+          return;
+        }
+        // Some browsers require a direct tap to enable a newly loaded movie.
+        blockedAudio = true;
+        soundLabels();
+        film.play().catch(finish);
+      });
     });
-    movie.onended = null;
-    movie.onerror = null;
-    endAnimation = undefined;
-    $("opening").hidden = true;
   }
-  function rewards(v) {
-    const cards = v.last
-      .map((hit, i) => {
-        const item = pool.items.find((entry) => entry.icon === hit.icon);
-        const note = hit.duplicate
-          ? item.stubs === null
-            ? "重複 · 票根待核實"
-            : "票根 +" + item.stubs
-          : "新展品";
-        return (
-          '<div class="reward-card ' +
-          (item.rare ? "rare" : "") +
-          '" style="animation-delay:' +
-          i * 32 +
-          'ms"><img src="' +
-          assetDir() +
-          item.icon +
-          '" alt=""><b>' +
-          item.name +
-          "</b><small>" +
-          note +
-          (hit.guaranteed ? " · 保底" : "") +
-          "</small></div>"
-        );
-      })
-      .join("");
-    openDialog(
-      '<h2>恭喜獲得</h2><div class="reward-grid ' +
-        (v.last.length === 1 ? "single" : "") +
-        '">' +
-        cards +
-        '</div><button class="action" id="done">確定</button>',
-      "reward",
+  function grade(item) {
+    if (!item.rare) return "common";
+    return fiveStarExhibits.has(item.name) ? "rainbow" : "gold";
+  }
+  function showItem(item) {
+    const quality = grade(item);
+    const reveal = $("reveal-item");
+    film.hidden = true;
+    reveal.hidden = false;
+    reveal.dataset.quality = quality;
+    $("reveal-icon").src = assetDir() + item.icon;
+    $("reveal-name").textContent = item.name;
+    reveal.setAttribute("aria-label", item.name + "，點擊繼續");
+    reveal.getAnimations({ subtree: true }).forEach((animation) => {
+      animation.currentTime = 0;
+    });
+    playCue("waltz-assets/reveal-" + (item.rare ? "rare" : "common") + ".m4a");
+    reveal.focus({ preventScroll: true });
+    return new Promise((resolve) => {
+      finishPhase = () => {
+        cue.pause();
+        reveal.hidden = true;
+        reveal.onclick = null;
+        finishPhase = undefined;
+        resolve();
+      };
+      reveal.onclick = finishPhase;
+    });
+  }
+  function noteFor(hit, item) {
+    const text = hit.duplicate
+      ? item.stubs === null
+        ? "重複展品，票根數量待核實"
+        : "重複展品，展演紀念票根 +" + item.stubs
+      : "新展品";
+    return item.name + " · " + text + (hit.guaranteed ? " · 保底" : "");
+  }
+  function closeRewards() {
+    cue.pause();
+    playCue("sim-assets/audio/close.mp3", confirmCue);
+    film.pause();
+    $("settlement").hidden = true;
+    overlayActive(false);
+    previousFocus?.focus({ preventScroll: true });
+  }
+  $("done").onclick = closeRewards;
+  $("again").onclick = () => {
+    closeRewards();
+    executeDraw(settlementBatch, settlementQuote);
+  };
+  function rewards(v, batch) {
+    settlementBatch = batch;
+    film.hidden = true;
+    $("reveal-item").hidden = true;
+    $("skip-now").hidden = true;
+    $("settlement").hidden = false;
+    $("prize-note").textContent = "";
+    const host = $("prizes");
+    host.replaceChildren();
+    host.classList.toggle("single", batch === 1);
+    for (const [i, hit] of v.last.entries()) {
+      const item = pool.items.find((entry) => entry.icon === hit.icon);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "reward-card prize-card" + (hit.duplicate ? " converted" : "");
+      button.dataset.quality = grade(item);
+      button.style.setProperty("--delay", i * 65 + "ms");
+      const note = noteFor(hit, item);
+      button.setAttribute("aria-label", note);
+      button.title = note;
+      const image = document.createElement("img");
+      image.className = "won-item";
+      image.alt = "";
+      image.src = assetDir() + item.icon;
+      button.append(image);
+      if (hit.duplicate) {
+        const stub = document.createElement("span");
+        stub.className = "converted-ticket";
+        stub.innerHTML =
+          '<img alt="" src="waltz-assets/ticket-stub.webp"><b>' +
+          (item.stubs ?? "?") +
+          "</b>";
+        button.append(stub);
+      }
+      button.onclick = () => {
+        $("prize-note").textContent = note;
+      };
+      host.append(button);
+    }
+    const recent = v.last.filter((hit) => !hit.duplicate).slice(-3);
+    $("collection-notice").innerHTML =
+      "<b>" +
+      pool.name +
+      "　" +
+      Object.keys(v.counts).length +
+      "/" +
+      pool.items.length +
+      "</b>" +
+      recent
+        .map((hit) => {
+          const item = pool.items.find((entry) => entry.icon === hit.icon);
+          return (
+            '<span><img alt="" src="' +
+            assetDir() +
+            item.icon +
+            '">' +
+            item.name +
+            "</span>"
+          );
+        })
+        .join("");
+    const confetti = $("waltz-confetti");
+    confetti.replaceChildren();
+    if (!reducedMotion.matches && !skipRequested) {
+      const colors = ["#ffd364", "#b7e8ff", "#a4e9a5", "#ffa2c3", "#f9eee5"];
+      for (let i = 0; i < 25; i++) {
+        const piece = document.createElement("i");
+        piece.style.cssText =
+          "left:" +
+          ((i * 43) % 98) +
+          "%;top:" +
+          ((i * 11) % 48) +
+          "%;background:" +
+          colors[i % colors.length] +
+          ";animation-delay:" +
+          ((i * 37) % 290) +
+          "ms";
+        confetti.append(piece);
+      }
+    }
+    settlementQuote = state(batch);
+    $("again").innerHTML =
+      icon(ticketIcon, "展演通票") +
+      settlementQuote.cost +
+      " " +
+      (batch === 1 ? "再次抽取" : "再抽10次");
+    playCue("waltz-assets/settle.m4a");
+    $("done").focus({ preventScroll: true });
+  }
+  async function showDraw(v, batch) {
+    previousFocus = batch === 1 ? $("one") : $("ten");
+    skipRequested =
+      $("skip").checked || reducedMotion.matches || document.hidden;
+    $("settlement").hidden = true;
+    $("reveal-item").hidden = true;
+    $("skip-now").hidden = false;
+    overlayActive(true);
+    $("skip-now").focus({ preventScroll: true });
+    const items = v.last.map((hit) =>
+      pool.items.find((entry) => entry.icon === hit.icon),
     );
-    $("done").onclick = () => dialog.close();
+    if (!skipRequested)
+      await playFilm(items.some((i) => i.rare) ? "open-rare" : "open-normal");
+    for (const item of items) {
+      if (skipRequested) break;
+      if (item.rare) await playFilm("turn-" + grade(item));
+      if (!skipRequested) await showItem(item);
+    }
+    rewards(v, batch);
   }
+
   function confirmDraw(batch) {
     if (busy) return;
     const q = state(batch);
@@ -456,6 +727,7 @@
       notify("展演通票不足，可免費補滿");
       return;
     }
+    playCue("sim-assets/audio/prompt.mp3", confirmCue);
     openDialog(
       '<div class="confirm"><h2>確定進行' +
         batch +
@@ -468,40 +740,46 @@
         "</span></p>" +
         '<div class="choices"><button id="no" class="cancel">取消</button><button id="go">確定</button></div></div>',
     );
-    $("no").onclick = () => dialog.close();
-    $("go").onclick = async () => {
-      if (busy) return;
-      busy = true;
-      $("go").disabled = true;
-      try {
-        const result = await HeartopiaSim.drawExhibition(
-          pool,
-          batch,
-          q.drawCount,
-          couponChoice,
-          q.cost,
-        );
-        if (!result.ok) {
-          dialog.close();
-          if (result.reason === "funds") wallet();
-          notify(
-            result.reason === "limit"
-              ? "已達每日抽取上限"
-              : result.reason === "funds"
-                ? "展演通票不足"
-                : "展演進度或折扣已更新，請重新確認",
-          );
-          return;
-        }
-        dialog.close();
-        render();
-        await animateDraw();
-        rewards(result.view);
-      } finally {
-        busy = false;
-        render();
-      }
+    $("no").onclick = () => {
+      playCue("sim-assets/audio/close.mp3", confirmCue);
+      dialog.close();
     };
+    $("go").onclick = () => {
+      playCue("sim-assets/audio/confirm.mp3", confirmCue);
+      $("go").disabled = true;
+      executeDraw(batch, q);
+    };
+  }
+  async function executeDraw(batch, quote) {
+    if (busy) return;
+    busy = true;
+    try {
+      const result = await HeartopiaSim.drawExhibition(
+        pool,
+        batch,
+        quote.drawCount,
+        couponChoice,
+        quote.cost,
+      );
+      if (!result.ok) {
+        if (dialog.open) dialog.close();
+        if (result.reason === "funds") wallet();
+        notify(
+          result.reason === "limit"
+            ? "已達每日抽取上限"
+            : result.reason === "funds"
+              ? "展演通票不足"
+              : "展演進度或折扣已更新，請重新確認",
+        );
+        return;
+      }
+      if (dialog.open) dialog.close();
+      render();
+      await showDraw(result.view, batch);
+    } finally {
+      busy = false;
+      render();
+    }
   }
   $("one").onclick = () => confirmDraw(1);
   $("ten").onclick = () => confirmDraw(10);
