@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>小鎮扭蛋研究所 <small>HEARTOPIA WISH LAB</small></span></a><span class="top-note"><i></i> 非官方工具・資料以遊戲公告為準</span></header>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>小鎮扭蛋研究所 <small>HEARTOPIA WISH LAB</small></span></a><div class="top-actions"><label class="sr-only" for="themeSelect">色彩模式</label><span class="theme-glyph" aria-hidden="true">◐</span><select id="themeSelect" class="theme-select" aria-label="色彩模式"><option value="system">預設</option><option value="light">淺色</option><option value="dark">深色</option></select><span class="top-note"><i></i> 非官方・機率以公告為準</span></div></header>
   <main>
     <section class="hero">
       <div class="hero-copy"><p class="eyebrow"><span class="sparkle">✦</span> COLLECTION TRACKER <span class="sparkle">✦</span></p>
@@ -26,18 +26,18 @@
     </section>
     <section class="dashboard" aria-label="抽取進度與目標機率">
       <div class="progress-card"><div class="card-topline"><div><p class="eyebrow">COLLECTION PROGRESS</p><h2>收集進度</h2></div><span class="progress-icon">✿</span></div><div class="progress-numbers"><strong id="progressCount">0 <small>/ 12</small></strong><span id="remainingCount">尚有 12 件待收集</span></div><div class="progress-track"><span id="progressBar"></span></div><div class="progress-caption"><span>已取得 <b id="obtainedCaption">0</b> 件</span><span>完成卡池 <b id="progressPercent">0%</b></span></div></div>
-      <div class="chance-card"><div class="chance-sheen"></div><div class="chance-content"><p class="eyebrow">YOUR NEXT WISH</p><div class="chance-label">目標下一抽估算機率</div><strong id="targetChance">—</strong><div class="chance-target"><span id="targetIcon">✧</span><span>目標：<b id="targetName">尚未選擇</b></span></div><div class="chance-foot"><span>依剩餘寶物重新計算</span><span>↗</span></div></div></div>
+      <div class="chance-card"><div class="chance-sheen"></div><div class="chance-content"><p class="eyebrow">YOUR NEXT WISH</p><div class="chance-label">目標下一抽取得估算</div><strong id="targetChance">—</strong><div id="chanceBreakdown" class="chance-breakdown">本身 —　＋　大獎附帶 —</div><div class="chance-target"><span id="targetIcon">✧</span><span>目標：<b id="targetName">尚未選擇</b></span></div><div class="chance-foot"><span>本身機率 ＋ 大獎附帶機率</span><span>↗</span></div></div></div>
     </section>
     <section class="panel list-panel">
       <div class="list-heading"><div><p class="eyebrow">YOUR WISH LIST</p><h2>這池的寶物</h2></div><button id="resetButton" class="text-button" type="button"><span>↺</span> 重設進度</button></div>
       <p class="hint"><span class="hint-marker">✦</span> 點圓點設定目標，勾選右側標記已取得；清單與下一抽估算會同步更新。</p>
-      <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>下一抽取得</span><span class="col-owned">已取得</span></div>
+      <div class="column-head"><span>目標</span><span class="col-item">物品</span><span>物品本身</span><span>大獎附帶</span><span class="col-owned">已取得</span></div>
       <div id="itemList" class="item-list"></div>
       <div class="list-foot"><span><b id="drawnCount">0 / 12</b> 抽已記錄</span><span id="drawnCaption">下一抽：第 1 抽</span></div>
     </section>
-    <section class="panel explainer"><div class="info-icon">i</div><div><h3>關於機率估算</h3><p>系統依已取得件數自動判定下一抽，排除已取得物品後重新正規化官方該抽數機率。抽中特品（大獎）時，該寶盒其餘未取得寶物會一併獲得，因此各物品的「取得機率」會包含大獎機率，所有列的數字加總可能超過 100%。此估算以大獎尚未抽中為前提。</p></div></section>
+    <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率欄位說明</h3><p>「物品本身」是下一抽直接抽中該物品的估算機率；「大獎附帶」是抽中特品（大獎）時，依卡池規則一併獲得此物品的機率。目標卡顯示兩者合計。因抽中大獎會同時取得多件物品，各列的附帶機率可能重疊，欄位加總不代表互斥事件，因此可能超過 100%。</p></div></section>
     <footer><span>機率來源：<a href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品繁中名稱與圖示：<a href="https://tidebell.com/events/hidden-self" target="_blank" rel="noreferrer">Tidebell</a>（非官方資料站）</span></footer>
   </main>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
