@@ -8,14 +8,14 @@
     />
     <meta name="theme-color" content="#433444" />
     <title>零時圓舞曲｜心動小鎮模擬展演</title>
-    <link rel="stylesheet" href="waltz.css?v=20261129" />
+    <link rel="stylesheet" href="waltz.css?v=20261129b" />
     <link rel="stylesheet" href="landscape.css" />
     <script src="landscape.js" defer></script>
     <script src="sim-engine.js" defer></script>
     <script src="waltz-assets/pools.js" defer></script>
     <script src="cream-waltz-assets/pools.js" defer></script>
     <script src="waltz-assets/five-star.js" defer></script>
-    <script src="waltz.js?v=20261129" defer></script>
+    <script src="waltz.js?v=20261129b" defer></script>
   </head>
   <body class="repeating-game">
     <div id="gameViewport">
@@ -39,6 +39,7 @@
         <aside class="stage-tools">
           <button type="button" id="odds">展演規則</button
           ><button type="button" id="collection">檢視展品</button>
+          <button type="button" id="last-draw" hidden>上次抽取</button>
         </aside>
       </div>
       <footer>
@@ -55,28 +56,38 @@
           ><button type="button" id="coupons">折扣券</button>
         </div>
       </footer>
-      <section id="opening" class="opening" role="dialog" aria-modal="true" aria-label="展演抽取" hidden>
-        <video id="film" playsinline preload="none" poster="waltz-assets/machine.webp"></video>
-        <button id="reveal-item" class="reveal-item" type="button" hidden>
-          <span class="prize-light" aria-hidden="true"></span>
-          <img id="reveal-icon" alt="" />
-          <strong id="reveal-name"></strong>
-          <small>點擊繼續</small>
-        </button>
-        <section class="settlement" id="settlement" aria-label="恭喜獲得" hidden>
-          <div id="waltz-confetti" aria-hidden="true"></div>
-          <img class="ribbon" src="waltz-assets/reward-ribbon.webp" alt="恭喜獲得" />
-          <div id="prizes" class="final-prizes"></div>
-          <div id="collection-notice" aria-hidden="true"></div>
-          <div class="settle-actions">
-            <span id="prize-note" aria-live="polite"></span>
-            <div><button id="done" type="button">確定</button><button id="again" type="button">再次抽取</button></div>
-          </div>
-        </section>
+      <section id="opening" role="dialog" aria-modal="true" aria-label="展演抽取結果" hidden>
         <div class="replay-tools">
           <button id="sound-now" class="waltz-sound" type="button" aria-pressed="true">音效開</button>
-          <button id="skip-now" type="button">跳過</button>
+          <button id="skip-now" type="button">跳至總覽</button>
         </div>
+        <div id="unfold" class="unfold" hidden>
+          <div class="unfold-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <strong id="unfold-pool"></strong>
+        </div>
+        <button id="reveal-item" class="reveal-item" type="button" hidden>
+          <span id="paper-scatter" aria-hidden="true"></span>
+          <span class="reveal-sheet">
+            <span id="reveal-index"></span>
+            <span id="reveal-icon" class="exhibit-mark" aria-hidden="true"></span>
+            <span id="reveal-grade"></span>
+            <strong id="reveal-name"></strong>
+            <span id="reveal-status"></span>
+            <span class="reveal-next">點擊繼續 <span aria-hidden="true">→</span></span>
+          </span>
+        </button>
+        <section id="settlement" aria-labelledby="settlement-title" hidden>
+          <div class="receipt-heading">
+            <h2 id="settlement-title">本次抽取</h2>
+            <p id="receipt-summary"></p>
+          </div>
+          <ol id="prizes" class="final-prizes" tabindex="0" aria-label="本次抽中的展品"></ol>
+          <div class="settle-actions">
+            <span id="receipt-pool"></span>
+            <button id="done" type="button">完成</button>
+            <button id="again" type="button">再次抽取</button>
+          </div>
+        </section>
       </section>
       <section id="quick-look" aria-label="展品預覽"></section>
     </main>

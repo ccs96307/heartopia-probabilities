@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#352c40">
   <meta name="description" content="免費體驗心動小鎮繁中展演。在模擬卡池試抽焦香糖餅屋、果核空間，查看每抽消耗和收集紀錄。">
   <title>心動小鎮｜模擬抽卡</title>
-  <link rel="stylesheet" href="simulator.css?v=20261129">
+  <link rel="stylesheet" href="simulator.css?v=20261129-2">
   <link rel="stylesheet" href="landscape.css">
   <script src="landscape.js" defer></script>
 </head>
@@ -43,6 +43,27 @@
           <button id="draw" class="draw-btn" type="button" disabled>載入中…</button>
         </div>
       </section>
+      <section id="announcedStage" class="announced-stage" aria-labelledby="announcedTitle" hidden>
+        <div class="announced-content">
+          <p id="announcedSeries" class="announced-series"></p>
+          <h1 id="announcedTitle"></h1>
+          <p id="announcedStatus" class="announced-status"></p>
+          <dl class="announced-facts">
+            <div><dt>使用資源</dt><dd id="announcedCurrency"></dd></div>
+            <div><dt>單池集齊</dt><dd id="announcedLimit"></dd></div>
+          </dl>
+          <p id="announcedRule"></p>
+          <p id="announcedProgress" aria-live="polite"></p>
+          <div class="announced-links">
+            <a id="announcedSource" target="_blank" rel="noopener">台版官方公告</a>
+            <a id="announcedCalc">機率計算機</a>
+          </div>
+          <div id="announcedControls">
+            <label><input id="announcedSkip" type="checkbox"> 跳過動畫</label>
+            <button id="announcedDraw" type="button" disabled>尚未開放</button>
+          </div>
+        </div>
+      </section>
     </div>
     </div>
     <div id="mobileVariants" class="mobile-variants" aria-label="展演配色"></div>
@@ -61,6 +82,6 @@
     <div id="toolsContents"></div>
   </dialog>
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-inner"><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalActions"></div></div></dialog>
-  <script src="pool-data.js"></script><script src="bakery-data.js"></script><script src="sim-art.js"></script><script src="pony-data.js"></script><script src="pony-art.js"></script><script src="sim-engine.js"></script><script src="sim-audio.js"></script><script src="simulator.js?v=20261129"></script>
+  <script src="pool-data.js"></script><script src="bakery-data.js"></script><script src="sim-art.js"></script><script src="pony-data.js"></script><script src="pony-art.js"></script><script src="upcoming-data.js"></script><script src="upcoming-pools.js"></script><script src="sim-engine.js"></script><script src="sim-audio.js"></script><script src="simulator.js?v=20261129-2"></script>
 </body>
 </html>

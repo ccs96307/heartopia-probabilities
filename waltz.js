@@ -46,6 +46,8 @@
   function render() {
     const single = state();
     const ten = state(10);
+    $("last-draw").hidden = !single.last?.length;
+    $("last-draw").disabled = busy;
     list.forEach((button, index) => {
       button.setAttribute("aria-pressed", pools[index] === pool);
       button.classList.toggle(
@@ -224,7 +226,7 @@
         '<a href="https://tidebell.com/events/' +
         wiki +
         '" target="_blank" rel="noopener">重複票根資料</a></p>' +
-        "<p>六館共用金橡果開盒與翻牌動畫，影像取自「奶油華爾滋」繁中實抽。展品亮相與結算畫面會依你的抽取結果即時組合。</p>" +
+        "<p>本站使用原創紙卡動畫與分類圖示揭曉展品。抽到重複品時，結算會保留展品名稱並列出兌換票根。</p>" +
         '<p class="rules-links"><a href="simulator.html">所有展演</a><a href="index.html">機率計算機</a></p>',
     );
   }
@@ -402,73 +404,93 @@
   };
 
   const overlay = $("opening");
-  const film = $("film");
   const soundKey = "heartopia.sim.sound";
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const cue = new Audio();
-  const confirmCue = new Audio();
-  cue.volume = 0.6;
-  confirmCue.volume = cue.volume;
-  film.volume = 0.65;
+  const notes = {
+    prompt: [330],
+    confirm: [392, 523],
+    close: [294],
+    unfolding: [330, 440, 550],
+    common: [440, 554],
+    gold: [392, 494, 659],
+    rainbow: [349, 440, 554, 698],
+    receipt: [440, 660],
+  };
   let soundOn = true;
-  let blockedAudio = false;
+  let audio;
+  let volume;
   let skipRequested = false;
   let finishPhase;
   let settlementBatch = 1;
   let settlementQuote;
   let previousFocus;
 
-  function readSound() {
+  function updateSound() {
     try {
-      soundOn = !["off", "false", "0"].includes(localStorage.getItem(soundKey));
+      soundOn = localStorage.getItem(soundKey) !== "off";
     } catch {}
-  }
-  function soundLabels() {
-    [$("sound-main"), $("sound-now")].forEach((button) => {
-      button.textContent = soundOn && !blockedAudio ? "音效開" : "音效關";
-      button.setAttribute("aria-pressed", String(soundOn && !blockedAudio));
+    if (volume) volume.gain.value = soundOn && !document.hidden ? 0.13 : 0;
+    for (const button of [$("sound-main"), $("sound-now")]) {
+      button.textContent = soundOn ? "音效開" : "音效關";
+      button.setAttribute("aria-pressed", String(soundOn));
       button.setAttribute(
         "aria-label",
-        soundOn && !blockedAudio ? "關閉模擬音效" : "開啟模擬音效",
+        soundOn ? "關閉模擬音效" : "開啟模擬音效",
       );
-    });
-    film.muted = !soundOn || blockedAudio;
-    cue.muted = !soundOn || blockedAudio;
-    confirmCue.muted = cue.muted;
+    }
   }
   function toggleSound() {
-    soundOn = blockedAudio || !soundOn;
-    blockedAudio = false;
+    soundOn = !soundOn;
     try {
       localStorage.setItem(soundKey, soundOn ? "on" : "off");
     } catch {}
-    if (!soundOn) {
-      cue.pause();
-      confirmCue.pause();
-    }
-    soundLabels();
+    updateSound();
+    if (soundOn) playTone("prompt");
   }
-  readSound();
-  soundLabels();
+
+  // Short synthesized chimes accompany the paper reveal without a media download.
+  function playTone(kind) {
+    if (!soundOn || document.hidden) return;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      if (!audio) {
+        audio = new Audio();
+        volume = audio.createGain();
+        volume.gain.value = 0.13;
+        volume.connect(audio.destination);
+      }
+      if (audio.state !== "running") audio.resume().catch(() => {});
+      notes[kind].forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        const envelope = audio.createGain();
+        const onset = audio.currentTime + index * 0.085;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        envelope.gain.setValueAtTime(0.001, onset);
+        envelope.gain.exponentialRampToValueAtTime(0.48, onset + 0.013);
+        envelope.gain.exponentialRampToValueAtTime(0.001, onset + 0.22);
+        oscillator.connect(envelope).connect(volume);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          envelope.disconnect();
+        };
+        oscillator.start(onset);
+        oscillator.stop(onset + 0.23);
+      });
+    } catch {
+      /* Sound is optional when the browser disables its audio mixer. */
+    }
+  }
+  updateSound();
   $("sound-main").onclick = toggleSound;
   $("sound-now").onclick = toggleSound;
   window.addEventListener("storage", (event) => {
-    if (event.key === soundKey || event.key === null) {
-      readSound();
-      blockedAudio = false;
-      soundLabels();
-    }
+    if (event.key === soundKey || event.key === null) updateSound();
   });
-  function playCue(src, player = cue) {
-    player.pause();
-    if (!soundOn || blockedAudio || document.hidden) return;
-    player.src = src;
-    player.currentTime = 0;
-    player.play().catch(() => {});
-  }
   function skipSequence() {
     skipRequested = true;
-    cue.pause();
+    overlay.dataset.animate = "off";
     finishPhase?.();
   }
   $("skip-now").onclick = skipSequence;
@@ -476,12 +498,12 @@
     if (event.matches && !overlay.hidden) skipSequence();
   });
   document.addEventListener("visibilitychange", () => {
+    updateSound();
     if (document.hidden && !overlay.hidden) skipSequence();
   });
   window.addEventListener("pagehide", () => {
-    cue.pause();
-    confirmCue.pause();
-    film.pause();
+    if (volume) volume.gain.value = 0;
+    if (!overlay.hidden) skipSequence();
   });
   function overlayActive(open) {
     for (const element of overlay.parentElement.children) {
@@ -495,9 +517,9 @@
       if ($("settlement").hidden) skipSequence();
       else closeRewards();
     } else if (event.key === "Tab") {
-      const buttons = Array.from(overlay.querySelectorAll("button")).filter(
-        (b) => b.getClientRects().length,
-      );
+      const buttons = Array.from(
+        overlay.querySelectorAll("button, [tabindex='0']"),
+      ).filter((b) => b.getClientRects().length);
       if (!buttons.length) return;
       if (event.shiftKey && document.activeElement === buttons[0]) {
         event.preventDefault();
@@ -509,75 +531,111 @@
     }
   });
 
-  // Machine and turning-card movies contain only the matching local game SFX.
-  // Decode failure skips straight to the drawn items, without spending again.
-  function playFilm(name) {
-    if (skipRequested) return Promise.resolve();
-    film.hidden = false;
-    $("reveal-item").hidden = true;
-    film.src = "waltz-assets/" + name + ".mp4";
-    cue.pause();
+  const grades = { common: "普通展品", gold: "四星展品", rainbow: "五星展品" };
+  const paperColors = ["#f9d996", "#a7ddbd", "#edab8d", "#a9d7d8"];
+  for (let index = 0; index < 12; index++) {
+    const petal = document.createElement("i");
+    petal.style.setProperty("--turn", index * 30 + 8 + "deg");
+    petal.style.setProperty("--tint", paperColors[index % paperColors.length]);
+    $("paper-scatter").append(petal);
+  }
+  function grade(item) {
+    return item.rare
+      ? fiveStarExhibits.has(item.name)
+        ? "rainbow"
+        : "gold"
+      : "common";
+  }
+
+  // Each exhibit receives its own printed color and a generic category illustration.
+  const marks = [
+    [/髮|雙馬尾|髻/, "💇"],
+    [/帽|頭冠|頭箍/, "🎩"],
+    [/鞋|靴/, "👞"],
+    [/襪/, "🧦"],
+    [/手套/, "🧤"],
+    [/裙/, "👗"],
+    [/褲/, "👖"],
+    [/上衣|外套|襯衫|禮衫|披肩|領|女僕裝|禮裝|變身裝/, "🧥"],
+    [/包|行李/, "👜"],
+    [/蝴蝶結|緞帶|綬帶/, "🎀"],
+    [/劍|矛/, "⚔️"],
+    [/眉|眼|睫|眼鏡/, "👁️"],
+    [/鞋帶|串珠|飾|鏈/, "💎"],
+    [/書|譜/, "📚"],
+    [/鋼琴|管風琴|樂器|琴|指揮棒/, "🎵"],
+    [/燈|燭/, "💡"],
+    [/窗/, "🪟"],
+    [/門/, "🚪"],
+    [/椅|凳|沙發/, "🪑"],
+    [/床/, "🛏️"],
+    [/櫃|桌|檯|架/, "🗄️"],
+    [/簾/, "🪡"],
+    [/屋|磚|牆|柱|階|頂|地板|地毯|梯/, "🏛️"],
+    [/熊|玩偶|玩具/, "🧸"],
+    [/花|草植/, "🌼"],
+    [/糕|糖|甜|奶油|烤|蛋撻/, "🍰"],
+  ];
+  function setMark(element, name) {
+    const seed = Array.from(name).reduce(
+      (n, char) => (n * 31 + char.codePointAt(0)) >>> 0,
+      7,
+    );
+    element.textContent =
+      marks.find(([pattern]) => pattern.test(name))?.[1] ?? "✦";
+    element.style.setProperty("--stamp-hue", seed % 360);
+    element.style.setProperty("--stamp-angle", (seed % 41) - 20 + "deg");
+  }
+  function outcomeText(hit, item) {
+    const status = hit.duplicate
+      ? "重複 · " +
+        (item.stubs == null ? "票根數量待核實" : "票根 +" + item.stubs)
+      : "新獲得";
+    return status + (hit.guaranteed ? " · 保底" : "");
+  }
+
+  function unfold() {
+    const opening = $("unfold");
+    opening.hidden = false;
+    $("unfold-pool").textContent = pool.name;
+    playTone("unfolding");
     return new Promise((resolve) => {
-      let finished = false;
-      let watchdog;
-      let lastTime = 0;
-      const checkPlayback = () => {
-        if (film.currentTime <= lastTime) return;
-        lastTime = film.currentTime;
-        clearTimeout(watchdog);
-        watchdog = setTimeout(finish, 6500);
-      };
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(watchdog);
-        film.ontimeupdate = null;
-        film.onended = null;
-        film.onerror = null;
-        film.pause();
-        film.hidden = true;
+      const timer = setTimeout(() => finishPhase?.(), 1200);
+      finishPhase = () => {
+        clearTimeout(timer);
+        opening.hidden = true;
         finishPhase = undefined;
         resolve();
       };
-      finishPhase = finish;
-      film.onerror = finish;
-      film.onended = finish;
-      film.ontimeupdate = checkPlayback;
-      watchdog = setTimeout(finish, 6500);
-      film.play().catch((error) => {
-        if (finished) return;
-        if (error.name !== "NotAllowedError" || film.muted) {
-          finish();
-          return;
-        }
-        // Some browsers require a direct tap to enable a newly loaded movie.
-        blockedAudio = true;
-        soundLabels();
-        film.play().catch(finish);
-      });
     });
   }
-  function grade(item) {
-    if (!item.rare) return "common";
-    return fiveStarExhibits.has(item.name) ? "rainbow" : "gold";
-  }
-  function showItem(item) {
-    const quality = grade(item);
+  function showItem(hit, item, index, total) {
     const reveal = $("reveal-item");
-    film.hidden = true;
+    const quality = grade(item);
     reveal.hidden = false;
     reveal.dataset.quality = quality;
-    $("reveal-icon").src = assetDir() + item.icon;
+    $("reveal-index").textContent = "第 " + index + " / " + total + " 件";
+    setMark($("reveal-icon"), item.name);
+    $("reveal-grade").textContent = grades[quality];
     $("reveal-name").textContent = item.name;
-    reveal.setAttribute("aria-label", item.name + "，點擊繼續");
-    reveal.getAnimations({ subtree: true }).forEach((animation) => {
+    $("reveal-status").textContent = outcomeText(hit, item);
+    reveal.setAttribute(
+      "aria-label",
+      [
+        index + "/" + total,
+        item.name,
+        grades[quality],
+        outcomeText(hit, item),
+        "點擊繼續",
+      ].join("，"),
+    );
+    // Consecutive items can render in the same frame; restart their entry motion explicitly.
+    for (const animation of reveal.getAnimations?.({ subtree: true }) ?? [])
       animation.currentTime = 0;
-    });
-    playCue("waltz-assets/reveal-" + (item.rare ? "rare" : "common") + ".m4a");
+    playTone(quality);
     reveal.focus({ preventScroll: true });
     return new Promise((resolve) => {
       finishPhase = () => {
-        cue.pause();
         reveal.hidden = true;
         reveal.onclick = null;
         finishPhase = undefined;
@@ -586,18 +644,9 @@
       reveal.onclick = finishPhase;
     });
   }
-  function noteFor(hit, item) {
-    const text = hit.duplicate
-      ? item.stubs === null
-        ? "重複展品，票根數量待核實"
-        : "重複展品，展演紀念票根 +" + item.stubs
-      : "新展品";
-    return item.name + " · " + text + (hit.guaranteed ? " · 保底" : "");
-  }
+
   function closeRewards() {
-    cue.pause();
-    playCue("sim-assets/audio/close.mp3", confirmCue);
-    film.pause();
+    playTone("close");
     $("settlement").hidden = true;
     overlayActive(false);
     previousFocus?.focus({ preventScroll: true });
@@ -607,116 +656,94 @@
     closeRewards();
     executeDraw(settlementBatch, settlementQuote);
   };
-  function rewards(v, batch) {
+
+  function rewardCard(hit, item, index) {
+    const card = document.createElement("li");
+    const quality = grade(item);
+    card.className = "prize-card" + (hit.duplicate ? " converted" : "");
+    card.dataset.quality = quality;
+    card.style.setProperty("--delay", Math.min(index * 35, 210) + "ms");
+    const heading = document.createElement("span");
+    heading.className = "card-heading";
+    const mark = document.createElement("span");
+    mark.className = "exhibit-mark";
+    mark.setAttribute("aria-hidden", "true");
+    setMark(mark, item.name);
+    const tier = document.createElement("span");
+    tier.className = "card-grade";
+    tier.textContent = grades[quality];
+    heading.append(mark, tier);
+    const name = document.createElement("strong");
+    name.className = "won-name";
+    name.textContent = item.name;
+    const status = document.createElement("span");
+    status.className = "won-status";
+    status.textContent = outcomeText(hit, item);
+    card.append(heading, name, status);
+    return card;
+  }
+  function rewards(entries, batch, reviewing = false) {
     settlementBatch = batch;
-    film.hidden = true;
+    settlementQuote = state(batch);
+    const fresh = entries.filter(({ hit }) => !hit.duplicate).length;
+    $("receipt-pool").textContent = pool.name;
+    $("settlement-title").textContent = reviewing ? "上次抽取" : "本次抽取";
+    $("receipt-summary").textContent =
+      entries.length +
+      " 件展品 · 新獲得 " +
+      fresh +
+      " 件 · 重複 " +
+      (entries.length - fresh) +
+      " 件";
+    $("unfold").hidden = true;
     $("reveal-item").hidden = true;
     $("skip-now").hidden = true;
-    $("settlement").hidden = false;
-    $("prize-note").textContent = "";
-    const host = $("prizes");
-    host.replaceChildren();
-    host.classList.toggle("single", batch === 1);
-    for (const [i, hit] of v.last.entries()) {
-      const item = pool.items.find((entry) => entry.icon === hit.icon);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className =
-        "reward-card prize-card" + (hit.duplicate ? " converted" : "");
-      button.dataset.quality = grade(item);
-      button.style.setProperty("--delay", i * 65 + "ms");
-      const note = noteFor(hit, item);
-      button.setAttribute("aria-label", note);
-      button.title = note;
-      const image = document.createElement("img");
-      image.className = "won-item";
-      image.alt = "";
-      image.src = assetDir() + item.icon;
-      button.append(image);
-      if (hit.duplicate) {
-        const stub = document.createElement("span");
-        stub.className = "converted-ticket";
-        stub.innerHTML =
-          '<img alt="" src="waltz-assets/ticket-stub.webp"><b>' +
-          (item.stubs ?? "?") +
-          "</b>";
-        button.append(stub);
-      }
-      button.onclick = () => {
-        $("prize-note").textContent = note;
-      };
-      host.append(button);
-    }
-    const recent = v.last.filter((hit) => !hit.duplicate).slice(-3);
-    $("collection-notice").innerHTML =
-      "<b>" +
-      pool.name +
-      "　" +
-      Object.keys(v.counts).length +
-      "/" +
-      pool.items.length +
-      "</b>" +
-      recent
-        .map((hit) => {
-          const item = pool.items.find((entry) => entry.icon === hit.icon);
-          return (
-            '<span><img alt="" src="' +
-            assetDir() +
-            item.icon +
-            '">' +
-            item.name +
-            "</span>"
-          );
-        })
-        .join("");
-    const confetti = $("waltz-confetti");
-    confetti.replaceChildren();
-    if (!reducedMotion.matches && !skipRequested) {
-      const colors = ["#ffd364", "#b7e8ff", "#a4e9a5", "#ffa2c3", "#f9eee5"];
-      for (let i = 0; i < 25; i++) {
-        const piece = document.createElement("i");
-        piece.style.cssText =
-          "left:" +
-          ((i * 43) % 98) +
-          "%;top:" +
-          ((i * 11) % 48) +
-          "%;background:" +
-          colors[i % colors.length] +
-          ";animation-delay:" +
-          ((i * 37) % 290) +
-          "ms";
-        confetti.append(piece);
-      }
-    }
-    settlementQuote = state(batch);
-    $("again").innerHTML =
-      icon(ticketIcon, "展演通票") +
+    const prizes = $("prizes");
+    prizes.classList.toggle("single", batch === 1);
+    prizes.replaceChildren(
+      ...entries.map(({ hit, item }, index) => rewardCard(hit, item, index)),
+    );
+    prizes.scrollTop = 0;
+    $("again").textContent =
+      (batch === 1 ? "再抽 1 次" : "再抽 10 次") +
+      " · " +
       settlementQuote.cost +
-      " " +
-      (batch === 1 ? "再次抽取" : "再抽10次");
-    playCue("waltz-assets/settle.m4a");
+      " 張票";
+    $("settlement").hidden = false;
+    playTone(reviewing ? "prompt" : "receipt");
     $("done").focus({ preventScroll: true });
   }
-  async function showDraw(v, batch) {
+  function drawnEntries(view) {
+    return (view.last ?? []).map((hit) => ({
+      hit,
+      item: pool.items.find((item) => item.icon === hit.icon),
+    }));
+  }
+  $("last-draw").onclick = () => {
+    const entries = drawnEntries(state());
+    if (busy || !entries.length) return;
+    previousFocus = $("last-draw");
+    overlay.dataset.animate = "off";
+    overlayActive(true);
+    rewards(entries, entries.length, true);
+  };
+  async function showDraw(view, batch) {
     previousFocus = batch === 1 ? $("one") : $("ten");
     skipRequested =
       $("skip").checked || reducedMotion.matches || document.hidden;
+    overlay.dataset.animate = skipRequested ? "off" : "on";
     $("settlement").hidden = true;
     $("reveal-item").hidden = true;
     $("skip-now").hidden = false;
     overlayActive(true);
     $("skip-now").focus({ preventScroll: true });
-    const items = v.last.map((hit) =>
-      pool.items.find((entry) => entry.icon === hit.icon),
-    );
-    if (!skipRequested)
-      await playFilm(items.some((i) => i.rare) ? "open-rare" : "open-normal");
-    for (const item of items) {
+    const entries = drawnEntries(view);
+    if (!skipRequested) await unfold();
+    for (const [index, { hit, item }] of entries.entries()) {
       if (skipRequested) break;
-      if (item.rare) await playFilm("turn-" + grade(item));
-      if (!skipRequested) await showItem(item);
+      await showItem(hit, item, index + 1, batch);
     }
-    rewards(v, batch);
+    rewards(entries, batch);
   }
 
   function confirmDraw(batch) {
@@ -727,7 +754,7 @@
       notify("展演通票不足，可免費補滿");
       return;
     }
-    playCue("sim-assets/audio/prompt.mp3", confirmCue);
+    playTone("prompt");
     openDialog(
       '<div class="confirm"><h2>確定進行' +
         batch +
@@ -741,11 +768,11 @@
         '<div class="choices"><button id="no" class="cancel">取消</button><button id="go">確定</button></div></div>',
     );
     $("no").onclick = () => {
-      playCue("sim-assets/audio/close.mp3", confirmCue);
+      playTone("close");
       dialog.close();
     };
     $("go").onclick = () => {
-      playCue("sim-assets/audio/confirm.mp3", confirmCue);
+      playTone("confirm");
       $("go").disabled = true;
       executeDraw(batch, q);
     };

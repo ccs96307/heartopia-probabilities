@@ -2,6 +2,10 @@
 (() => {
   const $ = id => document.getElementById(id);
   const choices = [...bakeryPools, ...pools, ...ponyPools];
+  const announced = heartopiaUpcomingPools;
+  const announcedData = new Map(heartopiaAnnouncedRates.map(entry => [entry.id, entry]));
+  const selectedAnnouncement = () => announced.find(entry => entry.id === pool.id);
+  const canPreviewDraw = data => Boolean(data?.draws && heartopiaPoolOpeningDateReached());
   const artFor = id => simPoolArt[id] || ponyPoolArt[id];
   const wallets = [['hearts', '心鑽'], ['limitedTickets', '限時展演通票'], ['tickets', '展演通票'], ['crystals', '月光水晶']];
   const standardSeries = [
@@ -20,9 +24,9 @@
   // Reward order on the two-row Moonlight Treasure Box display.
   const moonCells = [2,3,1,4,5,6,7,8,9,10,11,12];
   const requested = new URLSearchParams(location.search);
-  let pool = choices.find(entry => entry.id === requested.get('pool')) || choices[0];
+  let pool = [...choices, ...announced].find(entry => entry.id === requested.get('pool')) || choices[0];
   let variant = Number(requested.get('color')) || 1;
-  if (!Number.isInteger(variant) || variant < 1 || variant > artFor(pool.id).variants.length) variant = 1;
+  if (!Number.isInteger(variant) || variant < 1 || variant > (artFor(pool.id)?.variants.length ?? 1)) variant = 1;
   colorChoices.set(pool.id, variant);
   let busy = false;
   let skipConfirmation = false;
@@ -49,6 +53,10 @@
     for (const [id,title] of entries) group.append(new Option(title,'waltz-' + id));
     $('pool').append(group);
   }
+  const newGroup = document.createElement('optgroup');
+  newGroup.label = '12/3 新展演';
+  for (const entry of announced) newGroup.append(new Option(entry.title, entry.id));
+  $('pool').append(newGroup);
   $('pool').value = pool.id;
   try {
     document.documentElement.dataset.theme = localStorage.getItem('heartopia-theme') || 'system';
@@ -129,7 +137,42 @@
       key === 'tickets' || (key === 'limitedTickets' && view.wallet.limitedTickets > 0) : key === 'crystals')).map(([key,name]) => '<button type="button" title="開啟模擬錢包" aria-label="模擬' + name + '餘額 ' + view.wallet[key] + '，開啟錢包">' + currencyImg(name) + view.wallet[key].toLocaleString('zh-TW') + (key === 'limitedTickets' ? ' ◷' : ' ＋') + '</button>').join('');
   }
 
+  function renderNavigation() {
+    $('toCalculator').href = 'index.html?pool=' + encodeURIComponent(pool.id);
+    document.querySelector('.exhibitions h2 a').href = $('toCalculator').href;
+    const groups = [['焦香糖餅屋',bakeryPools], ['果核空間',pools], ['雙曜小馬',ponyPools.slice(0,2)], ['虹能小馬',ponyPools.slice(2)], ['12/3 新展演',announced]];
+    if (!$('poolMenu').children.length) {
+      $('poolMenu').innerHTML = groups.map(([title, group]) =>
+        '<div class="exhibition-group"><h3>' + title + '</h3>' +
+        group.map(entry => {
+          const data = announcedData.get(entry.id);
+          const status = announced.includes(entry) && !canPreviewDraw(data)
+            ? '<small>' + (data ? '機率已公布' : heartopiaPoolOpeningStatus(entry)) + '</small>'
+            : '';
+          return '<button type="button" data-pool="' + entry.id + '">' + entry.title + status + '</button>';
+        }).join('') + '</div>').join('');
+    }
+    if (!$('poolMenu').querySelector('a[href^="waltz.html"]')) {
+      const menu = standardSeries.map(([name,entries]) => '<div class="exhibition-group"><h3>' + name + '</h3>' +
+        entries.map(([id,title]) => '<a href="waltz.html?pool=' + id + '">' + title + '</a>').join('') + '</div>').join('');
+      $('poolMenu').insertAdjacentHTML('afterbegin', menu);
+    }
+    for (const button of $('poolMenu').querySelectorAll('[data-pool]')) button.setAttribute('aria-pressed', button.dataset.pool === pool.id);
+  }
+
   function render() {
+    const announcement = selectedAnnouncement();
+    $('stage').hidden = Boolean(announcement);
+    $('wallet').hidden = Boolean(announcement);
+    $('announcedStage').hidden = !announcement;
+    for (const control of ['catalog','mobileCoupon','rules','history','restart']) {
+      $(control).hidden = Boolean(announcement);
+    }
+    renderNavigation();
+    if (announcement) {
+      renderAnnouncement(announcement);
+      return;
+    }
     if (activeNotice && activeNotice.dataset.box !== pool.id + ':' + variant) clearNotice();
     state = HeartopiaSim.view(pool, variant, couponChoice);
     const bakery = isBakery();
@@ -141,7 +184,6 @@
     };
     const board = isPony() ? 'pony-' + pool.id + '-board' : boards[pool.id][variant-1];
     const family = isPony() ? 'pony' : bakery ? 'bakery' : 'moon';
-    $('toCalculator').href = 'index.html?pool=' + encodeURIComponent(pool.id);
     $('stage').className = 'stage ' + family;
     if (isPony()) {
       $('stage').style.setProperty('--pony-frame','url(sim-assets/pony-frame-' + pool.id + '.svg)');
@@ -149,8 +191,7 @@
     }
     $('stage').dataset.pool = pool.id;
     $('board').src = 'sim-assets/' + board + '.webp';
-    const series = pool.title.split(/[·・]/)[0];
-    $('title').textContent = isPony() ? series : pool.title;
+    $('title').textContent = isPony() ? pool.title.split(/[·・]/)[0] : pool.title;
     if (family !== 'bakery') {
       const logo = new Image();
       logo.src = 'sim-assets/logo-' + pool.id + '.webp';
@@ -160,19 +201,6 @@
     const cabinet = document.querySelector('.cabinet');
     cabinet.dataset.family = family;
     cabinet.style.setProperty('--edge-scene', 'url(sim-assets/' + board + '.webp)');
-    cabinet.querySelector('.exhibitions h2 a').href = $('toCalculator').href;
-    const groups = [['焦香糖餅屋',bakeryPools], ['果核空間',pools], ['雙曜小馬',ponyPools.slice(0,2)], ['虹能小馬',ponyPools.slice(2)]];
-    if (!$('poolMenu').children.length) {
-      $('poolMenu').innerHTML = groups.map(([title, group]) =>
-        '<div class="exhibition-group"><h3>' + title + '</h3>' +
-        group.map(entry => '<button type="button" data-pool="' + entry.id + '">' + entry.title + '</button>').join('') + '</div>').join('');
-    }
-    if (!$('poolMenu').querySelector('a')) {
-      const menu = standardSeries.map(([name,entries]) => '<div class="exhibition-group"><h3>' + name + '</h3>' +
-        entries.map(([id,title]) => '<a href="waltz.html?pool=' + id + '">' + title + '</a>').join('') + '</div>').join('');
-      $('poolMenu').insertAdjacentHTML('afterbegin', menu);
-    }
-    for (const button of $('poolMenu').querySelectorAll('[data-pool]')) button.setAttribute('aria-pressed', button.dataset.pool === pool.id);
 
     $('info').textContent = family === 'moon' ? '?' : pool.title.split(/[·・]/).pop() + '　?';
     $('info').setAttribute('aria-label', '查看' + pool.title + '展演說明');
@@ -192,6 +220,78 @@
     $('progress').textContent = boxName() + '　' + state.obtained.length + ' / ' + pool.items.length;
     $('spent').textContent = '已抽 ' + state.drawCount + ' 次，累計使用 ' + state.spent + ' ' + state.currency;
   }
+
+  function renderAnnouncement(entry) {
+    clearNotice();
+    document.querySelector('.cabinet').dataset.family = entry.currency === '展演通票' ? 'snow' : 'ruins';
+    const data = announcedData.get(entry.id);
+    const view = canPreviewDraw(data) ? HeartopiaSim.view(data) : null;
+    const publishedStatus = data?.draws ? '逐抽機率已公布。' : '逐抽機率已公布，模擬抽卡等待官方消耗資料。';
+    $('announcedSeries').textContent = entry.series;
+    $('announcedTitle').textContent = entry.title;
+    $('announcedStatus').textContent = view ? '可試抽' : heartopiaPoolOpeningStatus(entry);
+    $('announcedCurrency').textContent = entry.currency;
+    $('announcedLimit').textContent = entry.limit + ' 抽內';
+    $('announcedRule').textContent = '單池不重複。抽中' + entry.grandPrize + '會一併取得尚缺展品。';
+    $('announcedProgress').textContent = view
+      ? '已取得 ' + view.obtained.length + '／' + data.items.length + ' 件 · 餘額 ' + view.balance
+      : data ? publishedStatus : '逐抽機率待官方公布';
+    $('announcedSource').href = entry.source;
+    $('announcedCalc').href = $('toCalculator').href;
+    $('announcedSkip').parentElement.hidden = !view;
+    $('announcedDraw').disabled = !view || view.complete || busy;
+    $('announcedDraw').textContent = view ? view.complete ? '已集齊' : '使用 ' + view.cost + ' ' + view.currency + ' 試抽' : '尚未開放';
+    $('progress').textContent = entry.title;
+    $('spent').textContent = $('announcedStatus').textContent;
+  }
+
+  $('announcedDraw').onclick = () => {
+    const data = announcedData.get(pool.id);
+    if (busy || !canPreviewDraw(data)) return;
+    const quoted = HeartopiaSim.view(data);
+    if (quoted.balance < quoted.cost) {
+      dialog('模擬資源不足', '<p>可以免費補滿模擬錢包。</p>', [done(), action('免費補滿', async () => {
+        await HeartopiaSim.refill(data);
+        dismiss();
+        render();
+      }, true)]);
+      return;
+    }
+    dialog('確認試抽', '<p>使用 ' + quoted.cost + ' ' + quoted.currency + ' 試抽一次。</p>', [
+      action('取消', dismiss), action('開始試抽', async () => {
+        if (busy) return;
+        busy = true;
+        dismiss();
+        render();
+        try {
+          const result = await HeartopiaSim.draw(data, 1, quoted.drawCount, 'auto', quoted.cost);
+          if (!result.ok) {
+            $('message').textContent = '抽取條件已更新，請再確認費用。';
+            return;
+          }
+          const rewards = document.createElement('ul');
+          rewards.className = 'announced-rewards';
+          for (const [index, id] of result.granted.entries()) {
+            const item = data.items.find(candidate => candidate.id === id);
+            const tile = document.createElement('li');
+            const title = document.createElement('strong');
+            title.textContent = item.name;
+            const reason = document.createElement('small');
+            reason.textContent = index === 0 ? '本次抽中' : '大獎贈送';
+            tile.append(title, reason);
+            rewards.append(tile);
+          }
+          const animateReceipt = !reducedMotion.matches && !$('announcedSkip').checked;
+          dialog('抽取結果', '', [action('收下', dismiss, true)], animateReceipt ? 'announced-receipt animate' : 'announced-receipt');
+          $('modalBody').append(rewards);
+        } catch {
+          $('message').textContent = '暫時無法完成抽取，請稍後再試。';
+        } finally {
+          busy = false;
+          render();
+        }
+      }, true)]);
+  };
 
   function wallet(message = '') {
     const lines = wallets.map(([key,name]) => '<p>' + currencyImg(name) + ' ' + name + '　<strong>' + state.wallet[key].toLocaleString('zh-TW') + '</strong></p>').join('');
@@ -487,6 +587,13 @@
   $('wallet').onclick = () => {if (!busy) wallet();};
   $('sources').onclick = () => {
     if (busy) return;
+    const announcement = selectedAnnouncement();
+    if (announcement) {
+      const official = announcedData.get(pool.id)?.probabilitySource;
+      dialog('資料來源', '<p><a href="' + announcement.source + '" target="_blank" rel="noopener">台版官方展演公告</a></p>' +
+        (official ? '<p><a href="' + official + '" target="_blank" rel="noopener">官方逐抽機率公示</a></p>' : ''));
+      return;
+    }
     const art = artFor(pool.id);
     const clips = {
       bread: ['ktnFTW9CeqE',19], cream: ['z65sBNyvUbs',119],
@@ -548,7 +655,7 @@
   $('pool').onchange = () => {
     const standard = standardPools.find(([id]) => $('pool').value === 'waltz-' + id);
     if (standard) {location.href = 'waltz.html?pool=' + standard[0];return;}
-    pool = choices.find(entry => entry.id === $('pool').value);
+    pool = [...choices, ...announced].find(entry => entry.id === $('pool').value) || choices[0];
     variant = colorChoices.get(pool.id) || 1;
     updateAddress();
     $('message').textContent = '';

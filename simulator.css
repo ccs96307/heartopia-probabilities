@@ -322,3 +322,34 @@ dialog.result.jackpot h2#modalTitle {background-image:url(sim-assets/receipt-jac
 .result .reward-field .reward {position:relative;padding:0;border:0}
 .result .reward-field .reward:focus {z-index:2;outline:2px solid #d8aa66}
 .result .reward-field .reward:focus::after {content:attr(data-name);position:absolute;bottom:100%;left:50%;translate:-50% -4px;padding:.3em .6em;width:max-content;max-width:12em;border-radius:.5em;background:#54495be8;color:white;font-size:clamp(10px,calc(var(--receipt-width)*.026),16px);line-height:1.35}
+
+#announcedStage[hidden], #stage[hidden], #wallet[hidden], #announcedControls label[hidden] { display:none }
+.cabinet:is([data-family=snow],[data-family=ruins]) { background:#193040 }
+.cabinet:is([data-family=snow],[data-family=ruins])::before { background:linear-gradient(145deg,#152535,#2d5067); filter:none }
+.cabinet[data-family=ruins]::before { background:linear-gradient(140deg,#241e29,#664b3d); }
+.announced-stage { width:100%; min-height:min(56vw,590px); display:grid; align-items:center; position:relative; isolation:isolate; container-type:inline-size; overflow:auto; background:radial-gradient(ellipse at 90% 12%,#94bdce43,transparent 64%),linear-gradient(143deg,#152839,#224859 60%,#355b6c); color:#f5f9fa; }
+[data-family=ruins] .announced-stage { background:radial-gradient(ellipse at 89% 5%,#daab7a49,transparent 64%),linear-gradient(143deg,#2c2230,#5b4136 61%,#87634d); }
+.announced-stage::before { content:""; position:absolute; top:-10%; right:9%; width:38%; aspect-ratio:1; pointer-events:none; transform:rotate(-24deg); border:1px solid #ffffff44; border-radius:76% 38% 64% 44%; box-shadow:0 0 0 24px #f3fefe0b,0 0 0 50px #f3fefe10,0 0 0 85px #ffffff0a; z-index:-1; }
+.announced-content { max-width:770px; padding:clamp(18px,6cqw,70px); }
+.announced-series { font-weight:800; margin:0; color:#d8ebee; }
+.announced-content h1 { line-height:1.15; font-size:clamp(1.65rem,6.2cqw,4.2rem); margin:.25rem 0 .6rem; }
+.announced-content p { margin-block:.45rem; }
+.announced-status { font-weight:800; color:#fce9b3; }
+.announced-facts { display:flex; flex-wrap:wrap; gap:.4rem 2rem; margin:.65rem 0; }
+.announced-facts dt { opacity:.82; font-size:.875rem; }
+.announced-facts dd { margin:0; font-weight:800; }
+.announced-links, #announcedControls { display:flex; align-items:center; gap:.65rem 1.1rem; flex-wrap:wrap; margin-top:.8rem; }
+.announced-links a { color:white; text-decoration-thickness:2px; text-underline-offset:.23em; }
+#announcedControls button { background:#e5f6f4; color:#193539; border:0; padding:.5rem .9rem; border-radius:.6rem; font-weight:750; }
+#announcedControls button:disabled { background:#ffffff19; color:#e9f3f4; }
+.exhibition-group button small { display:block; font-size:.8em; font-weight:500; }
+.announced-rewards { list-style:none; margin:0; padding:0; display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+.announced-rewards li { background:#e8eff0; color:#21444e; border:1px solid #d6e3e6; padding:.65rem .8rem; border-radius:.65rem; }
+.announced-rewards small { display:block; color:#526b74; }
+@media(prefers-reduced-motion:no-preference) {
+  .announced-receipt.animate li { animation:announced-card-in .35s ease both; }
+  @keyframes announced-card-in { from { opacity:.35; transform:translateY(.45rem) scale(.97) } }
+}
+.game-landscape .announced-stage { height:100%; min-height:0; }
+.game-landscape .announced-content { padding:clamp(13px,4cqw,36px); }
+.game-landscape .announced-content h1 { font-size:clamp(1.5rem,6.2cqw,3.6rem); }

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -23,11 +23,23 @@
       <div class="hero-copy"><p class="eyebrow"><span class="sparkle">✦</span> COLLECTION TRACKER <span class="sparkle">✦</span></p>
         <h1>心動好物，<br><em>離你還差幾抽？</em></h1>
         <p class="intro-copy">記下已入手的寶物，看看目標在下一抽出現的估算機率。</p>
-        <div class="pool-switch" aria-label="選擇卡池"><span class="switch-label">目前查看</span><select id="poolSelect"></select><span class="switch-arrow">⌄</span></div>
+        <div class="pool-switch"><label class="switch-label" for="poolSelect">目前查看</label><select id="poolSelect"></select><span class="switch-arrow">⌄</span></div>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-sticker sticker-star">✦</div><div class="hero-sticker sticker-heart">♥</div><div class="hero-capsule"><div class="capsule-shine"></div><span>WISH</span><b>✦</b></div><div class="hero-leaf leaf-a">❧</div><div class="hero-leaf leaf-b">❧</div></div>
       <div class="hero-bottom"><span class="pool-tag"><span class="tag-dot"></span><span id="poolTitle"></span></span><span id="nextDrawBadge" class="draw-badge"></span></div>
     </section>
+    <section id="previewPanel" class="panel preview-panel" aria-labelledby="previewTitle" hidden>
+      <header class="preview-heading"><h2 id="previewTitle"></h2><span>官方公告</span></header>
+      <dl class="preview-facts">
+        <div><dt>台灣開放日期</dt><dd id="previewDate"></dd></div>
+        <div><dt>抽取貨幣</dt><dd id="previewCurrency"></dd></div>
+        <div><dt>集齊條件</dt><dd id="previewLimit"></dd></div>
+        <div><dt>大獎贈送</dt><dd id="previewGrand"></dd></div>
+      </dl>
+      <p class="preview-status"><strong>逐抽機率待核實</strong>取得官方逐抽機率表後，即可選擇目標、勾選已取得物品。</p>
+      <a id="previewSource" class="preview-link" target="_blank" rel="noreferrer">查看官方公告 <span aria-hidden="true">↗</span></a>
+    </section>
+    <div id="calculatorResults">
     <section class="dashboard" aria-label="抽取進度與目標機率">
       <div class="progress-card"><div class="card-topline"><div><p class="eyebrow">COLLECTION PROGRESS</p><h2>收集進度</h2></div><span class="progress-icon">✿</span></div><div class="progress-numbers"><strong id="progressCount">0 <small>/ 12</small></strong><span id="remainingCount">尚有 12 件待收集</span></div><div class="progress-track"><span id="progressBar"></span></div><div class="progress-caption"><span>已取得 <b id="obtainedCaption">0</b> 件</span><span>完成卡池 <b id="progressPercent">0%</b></span></div></div>
       <div class="chance-card"><div class="chance-sheen"></div><div class="chance-content"><p class="eyebrow">YOUR NEXT WISH</p><div class="chance-label">目標下一抽取得估算</div><strong id="targetChance">—</strong><div id="chanceBreakdown" class="chance-breakdown">本身 —　＋　大獎附帶 —</div><div class="chance-target"><span id="targetIcon">✧</span><span>目標：<b id="targetName">尚未選擇</b></span></div><div class="chance-foot"><span>本身機率 ＋ 大獎附帶機率</span><span>↗</span></div></div></div>
@@ -42,12 +54,15 @@
     </section>
     <section class="panel explainer"><div class="info-icon">i</div><div><h3>機率欄位說明</h3><p>「當前抽到機率」代表下一抽直接抽中該物品的估算機率；「當前抽到機率（＋大獎贈送）」則是前者加上抽中特品（大獎）時一併獲得該物品的機率。官網列出尚未抽中大獎時的理論機率。本站取該抽數的欄位，依剩餘展品的相對權重估算。目標卡顯示合計。因抽中大獎會同時取得多件物品，各列的贈送機率可能重疊，欄位加總不代表互斥事件，因此可能超過 100%。</p></div></section>
     <footer><span>機率來源：<a id="rateSource" href="https://heartopia.xd.com/news?id=6i1qrv28wuDx" target="_blank" rel="noreferrer">心動小鎮官方機率公告</a></span><span>物品名稱採官方繁體中文，圖示隨網站載入。</span></footer>
+    </div>
   </main>
   <script src="pool-data.js"></script>
   <script src="bakery-data.js"></script>
   <script src="pony-data.js"></script>
   <script src="sim-art.js"></script>
   <script src="pony-art.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="upcoming-data.js"></script>
+  <script src="upcoming-pools.js"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

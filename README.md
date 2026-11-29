@@ -2,6 +2,10 @@
 
 [機率計算機](https://ccs96307.github.io/heartopia-probabilities/)和[免費模擬抽卡](https://ccs96307.github.io/heartopia-probabilities/simulator.html)皆採用官方繁中展品名稱。兩個工具的進度分開儲存在瀏覽器。
 
+## 12 月 3 日預告
+
+風物奇珍「聞雪採玉」包含執鈴、護鈴，使用展演通票，每池最多 10 抽集齊。月光寶盒「失落之都」包含穿梭、越野，使用月光水晶，每池最多 12 抽集齊。兩個工具都可開啟四池預告。計算機會在取得完整官方逐抽機率時開放，模擬抽卡也需要官方每抽費用。[聞雪採玉台版預告](https://www.facebook.com/reel/1133919679241758/) · [失落之都台版預告](https://www.facebook.com/reel/2653715841741903/)
+
 ## 展演試抽
 
 | 展演 | 可選獎池 | 未使用折扣券時的逐抽費用 |
@@ -21,7 +25,7 @@
 
 [零時圓舞曲](https://ccs96307.github.io/heartopia-probabilities/waltz.html?pool=dancer)收錄舞者、衛兵、幕啟三館，共 91 件展品。[奶油華爾滋](https://ccs96307.github.io/heartopia-probabilities/waltz.html?pool=cream-overture)收錄序曲、終章、樂饗三館，共 89 件展品。
 
-兩個系列皆可單抽和十連抽。開盒後可點擊逐件揭曉，四星、五星有各自的金色和彩虹翻牌轉場。十連結算以兩排五件呈現，重複展品會翻成票根。選擇「跳過」可直接查看本次結果。六館共用取自奶油華爾滋繁中實抽的開盒和翻牌片段。[普通單抽](https://www.youtube.com/watch?v=ysmH6WIIrIk&t=133s) · [四星十連](https://www.youtube.com/watch?v=ysmH6WIIrIk&t=182s) · [五星十連](https://www.youtube.com/watch?v=ysmH6WIIrIk&t=53s)
+兩個系列皆可單抽和十連抽。紙扇開場後，可逐件點擊揭曉；四星和五星使用不同色彩與音效。十連總覽會保留所有展品的名稱，重複品另列票根。「跳過」可直接查看結算，「上次抽取」可查看最近一批結果。
 
 單抽和十連抽原價分別是 6 張和 60 張展演通票。首 10 抽內有稀有展品，之後服裝館與家具館的保底分別為 25 與 30 抽。點選「檢視展品」可查每件展品的公告機率和目前收藏。重複展品換算為展演紀念票根，尚未核實的換算值會另外計筆，避免誤算票根餘額。[零時圓舞曲繁中實機](https://www.youtube.com/watch?v=-Uj3E8ML05M&t=2240s) · [奶油華爾滋繁中實抽](https://www.youtube.com/watch?v=ysmH6WIIrIk) · [奶油華爾滋台版公告](https://town.starforce.tw/news?id=t6d6gvzeLAyP)
 
@@ -37,11 +41,17 @@
 ## 畫面與資料來源
 
 - 展品名稱與機率取自官方公告。[台灣官方機率公告](https://town.starforce.tw/news?id=k4yyjv4LTfUT) · [官方繁中逐項機率資料](https://website.xdcdn.net/xindong/form/xdt_os/news_global/6i1qrv28wuDx_zh_TW.json) · [台版小馬活動公告](https://town.starforce.tw/news?id=auicevADT2Xq)
-- 展演畫面、確認扣除、獎格、轉場及領獎依實機錄影重建。底圖遮擋處經補繪。巡燈減速、粒子與收藏提示依影片時序重製，同系列共用演出規則。不重複獎池的「畫面與資料來源」可跳到對應抽取段落。[麵包繁中實抽](https://www.youtube.com/watch?v=ktnFTW9CeqE&t=19s) · [奶油繁中實抽](https://www.youtube.com/watch?v=z65sBNyvUbs&t=119s) · [果核空間繁中實抽](https://www.youtube.com/watch?v=dQeQAtECFSA&t=40s) · [雙曜小馬繁中實抽](https://www.youtube.com/watch?v=o2TlG6nUFGk&t=800s) · [虹能小馬繁中實抽](https://www.youtube.com/watch?v=BtBJfUj5AiM&t=32s)
-- 抽取、巡燈、命中和獎勵的短音效來自遊戲，依實況錄音比對後對齊網頁的演出。金橡果展演的開盒與翻牌片段保留遊戲音效，單件結果和十連總覽依實際抽中的展品生成。
+- 現有不重複卡池的「畫面與資料來源」可跳到對應實抽段落。[麵包繁中實抽](https://www.youtube.com/watch?v=ktnFTW9CeqE&t=19s) · [奶油繁中實抽](https://www.youtube.com/watch?v=z65sBNyvUbs&t=119s) · [果核空間繁中實抽](https://www.youtube.com/watch?v=dQeQAtECFSA&t=40s) · [雙曜小馬繁中實抽](https://www.youtube.com/watch?v=o2TlG6nUFGk&t=800s) · [虹能小馬繁中實抽](https://www.youtube.com/watch?v=BtBJfUj5AiM&t=32s)
+- 金橡果展演的揭曉與結算依抽取結果生成，使用站內紙卡動畫、分類圖示與合成音效。
 - 圖示、角色配色、逐抽消耗與場景另以圖鑑及實機畫面交叉比對。[Heartopia Wiki](https://heartopia.lol/zh-hant/events/) · [Tidebell 焦香糖餅屋](https://tidebell.com/events/caramel-bakery) · [小馬全系列畫面](https://thephrasemaker.com/2026/11/24/heartopia-complete-my-little-pony-mlp-crossover-phase-event/)
 
 本專案為非官方同人模擬工具。遊戲名稱、角色、畫面與圖示歸原權利人所有。
+
+## 同步已預告獎池
+
+執行 `python3 scripts/sync-upcoming-pools.py --write` 讀取台版及全球官方繁中公示，驗證各池的逐抽機率並更新 `upcoming-data.js`。省略 `--write` 可只檢查。發布後，兩個工具的深連結保持原樣。
+
+官方公布完整逐抽費用後，在 `upcoming-costs.json` 以池 ID 作為索引。每筆資料包含 `draws`（按抽次排列的整數陣列）、`currency`（台版官方貨幣名）、`source`（公布該費用的官方 HTTPS 連結）。重新執行同步即可啟用有足夠資料的模擬卡池。
 
 ## 本機預覽與部署
 
