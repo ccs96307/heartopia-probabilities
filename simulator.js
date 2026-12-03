@@ -239,6 +239,9 @@
       : data ? publishedStatus : '逐抽機率待官方公布';
     $('announcedSource').href = entry.source;
     $('announcedCalc').href = $('toCalculator').href;
+    const set = decemberOutfits[entry.id]?.sets[0];
+    $('announcedAppearance').hidden = !set;
+    if (set) $('announcedAppearance').href = getOutfitSetUrl(set[1]);
     $('announcedSkip').parentElement.hidden = !view;
     $('announcedDraw').disabled = !view || view.complete || busy;
     const needsCost = data && !data.draws;
@@ -282,15 +285,16 @@
             title.textContent = item.name;
             const reason = document.createElement('small');
             reason.textContent = index === 0 ? '本次抽中' : '大獎贈送';
-            const icon = getSimItemIcon(data, item);
-            if (icon) {
-              const picture = new Image();
-              picture.src = icon;
-              picture.alt = '';
-              picture.addEventListener('error', () => picture.remove(), {once:true});
-              tile.append(picture);
-            }
             tile.append(title, reason);
+            const appearance = getItemAppearanceUrl(data, item);
+            if (appearance) {
+              const link = document.createElement('a');
+              link.href = appearance;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = '查看遊戲外觀';
+              tile.append(link);
+            }
             rewards.append(tile);
           }
           const animateReceipt = !reducedMotion.matches && !$('announcedSkip').checked;

@@ -80,6 +80,39 @@
   .preview-facts { grid-template-columns: 1fr; }
 }
 
-.catalog-icon-note { margin: -.25rem 0 .9rem; font-size: .82rem; color: var(--ink); opacity: .76; }
-.chance-target > #targetIcon:has(img[src^="catalog-icons/"]) { flex: 0 0 35px; width: 35px; height: 35px; }
-.chance-target > #targetIcon img[src^="catalog-icons/"] { width: 100%; height: 100%; object-fit: contain; }
+.appearance-guide {
+  margin: 0 0 1rem;
+  padding: .7rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: var(--ink);
+}
+.appearance-guide-heading, .outfit-colors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+}
+.appearance-guide-heading > span { font-weight: 700; }
+.outfit-colors a, #trailerSource { color: inherit; text-underline-offset: .2em; }
+.outfit-colors a { display: inline-grid; min-height: 40px; place-items: center; padding: 0 .45rem; }
+.appearance-guide p { margin: .35rem 0 0; font-size: .82rem; }
+#outfitTrailer summary { width: fit-content; padding: .5rem 0; cursor: pointer; }
+#trailerPlayer iframe { display: block; width: min(100%, 680px); aspect-ratio: 16/9; border: 0; margin-bottom: .5rem; }
+.item-appearance {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 34px;
+  min-height: 40px;
+  color: var(--ink);
+  text-underline-offset: .2em;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.chance-target > #targetIcon:has(.item-appearance) { width: 43px; height: auto; flex: 0 0 43px; }
+.chance-target .item-appearance { color: white; }
+@media (max-width: 680px) {
+  .item-row > .item-appearance { grid-column: 2; grid-row: 1; }
+}

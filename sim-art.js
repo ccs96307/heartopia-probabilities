@@ -35,63 +35,12 @@ const simMoonIconIds = {
   c12: [19095118, 19095119, 19095120], // 果核不對稱袖套
 };
 
-// Site-made category illustrations for the December exhibits. The probability
-// import stays independent of the art and may reorder exhibit rows.
-const decemberCatalogIcons = new Map([
-  ['鈴蘭團簇花瓣裙', 'dress'],
-  ['鈴蘭蕾絲繫帶帽', 'ribbon-hat'],
-  ['鈴蘭珠花長捲髮', 'curly-hair'],
-  ['發光鈴蘭花枝', 'flower'],
-  ['執鈴毛絨球披肩', 'cape'],
-  ['執鈴書香藤籃', 'basket'],
-  ['蝴蝶結花苞小皮鞋', 'mary-jane'],
-  ['愛心蝴蝶結連褲襪', 'tights'],
-  ['鈴蘭毛絨貝雷帽', 'beret'],
-  ['鈴蘭毛絨球襪套', 'leg-warmer'],
-  ['護鈴海軍領上衣', 'sailor-top'],
-  ['鈴蘭花束背袋', 'flower-bag'],
-  ['鈴蘭紗罩百褶褲', 'pleated-pants'],
-  ['碎花薄紗貝雷帽', 'beret'],
-  ['護鈴掛脖手套', 'gloves'],
-  ['清俊層次中長髮', 'medium-hair'],
-  ['鈴蘭厚底皮鞋', 'platform-shoe'],
-  ['護鈴星扣襪套', 'leg-warmer'],
-  ['鈴蘭刺繡水手帽', 'sailor-hat'],
-  ['護鈴星扣袖套', 'sleeve'],
-  ['穿行束帶無袖衫', 'tank'],
-  ['鉚釘微喇工裝褲', 'flared-pants'],
-  ['穿行護目鏡兜帽', 'goggles-hood'],
-  ['蓬亂細碎短髮', 'short-hair'],
-  ['穿行扣帶短靴', 'short-boot'],
-  ['雙罐式防毒面罩', 'respirator'],
-  ['穿行布帶腰包', 'belt-bag'],
-  ['穿行物資背包', 'supplies-pack'],
-  ['鉚釘護耳飛行帽', 'aviator-cap'],
-  ['穿行個性袖套', 'sleeve'],
-  ['古銀尖刺耳環', 'spike-earring'],
-  ['歸途', 'return-mark'],
-  ['越野無袖連衣裙', 'dress'],
-  ['復古牛仔斜背包', 'crossbody'],
-  ['破洞金屬環冷帽', 'beanie'],
-  ['越野風沙頭巾', 'scarf'],
-  ['冷艷多層次長髮', 'long-hair'],
-  ['越野扣帶皮靴', 'tall-boot'],
-  ['越野防護肩甲包', 'shoulder-pack'],
-  ['越野破洞袖套', 'ripped-sleeve'],
-  ['古銀手飾', 'bracelet'],
-  ['越野錯落長襪', 'long-socks'],
-  ['古銀圓耳環', 'hoop-earring'],
-  ['失落', 'lost-mark'],
-]);
-
 function getSimItemIcon(pool, item, variant = 1) {
   const index = Number(variant) - 1;
   const variantIndex = [0, 1, 2].includes(index) ? index : 0;
   if (item.iconUrls?.[variantIndex]) return item.iconUrls[variantIndex];
   const ids = simMoonIconIds[item.id];
-  if (ids) return `${simIconRoot}${ids[variantIndex]}.webp`;
-  const category = decemberCatalogIcons.get(item.name);
-  return category ? `catalog-icons/${category}.webp` : '';
+  return ids ? `${simIconRoot}${ids[variantIndex]}.webp` : '';
 }
 
 const simPoolArt = {
