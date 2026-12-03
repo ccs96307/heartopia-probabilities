@@ -19,6 +19,12 @@ SOURCES = [
     'https://website.xdcdn.net/xindong/form/xdt_os/news_global_tw/k4yyjv4LTfUT_zh_TW.json',
     'https://website.xdcdn.net/xindong/form/xdt_os/news_global/6i1qrv28wuDx_zh_TW.json',
 ]
+# The international zh_TW disclosure spells these two Taiwan exhibition names
+# with 采, while the Taiwan publisher's announcement uses 採.
+DISCLOSURE_TITLES = {
+    'snow-bearer': '聞雪采玉·執鈴',
+    'snow-guardian': '聞雪采玉·護鈴',
+}
 
 
 class Tables(HTMLParser):
@@ -90,9 +96,9 @@ def pool_key(title):
     return re.sub(r'[·・‧．.｜|:：]', '', normalized(title))
 
 
-def is_target(cell, title):
-    value = pool_key(cell)
-    return value in {pool_key(title), '月光寶盒' + pool_key(title), '風物奇珍' + pool_key(title)}
+def target_titles(entry):
+    names = {entry['title'], DISCLOSURE_TITLES.get(entry['id'], entry['title'])}
+    return {prefix + pool_key(name) for name in names for prefix in ('', entry['series'])}
 
 
 def parse_rate(value):
@@ -107,11 +113,12 @@ def parse_rate(value):
 
 def official_pool(tables, entry, source):
     limit = entry['limit']
+    titles = target_titles(entry)
     for header, *rows in tables:
         columns = draw_columns(header, limit)
         if not columns or columns[0] < 3:
             continue
-        group = [row for row in rows if row and is_target(row[0], entry['title'])]
+        group = [row for row in rows if row and pool_key(row[0]) in titles]
         if len(group) != limit:
             continue
         try:

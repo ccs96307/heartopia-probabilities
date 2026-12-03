@@ -229,7 +229,8 @@
     const publishedStatus = data?.draws ? '逐抽機率已公布。' : '逐抽機率已公布，模擬抽卡等待官方消耗資料。';
     $('announcedSeries').textContent = entry.series;
     $('announcedTitle').textContent = entry.title;
-    $('announcedStatus').textContent = view ? '可試抽' : heartopiaPoolOpeningStatus(entry);
+    $('announcedStatus').textContent = heartopiaPoolOpeningStatus(entry);
+    $('announcedDates').textContent = heartopiaDecemberExhibition.scheduleLabel;
     $('announcedCurrency').textContent = entry.currency;
     $('announcedLimit').textContent = entry.limit + ' 抽內';
     $('announcedRule').textContent = '單池不重複。抽中' + entry.grandPrize + '會一併取得尚缺展品。';
@@ -240,7 +241,10 @@
     $('announcedCalc').href = $('toCalculator').href;
     $('announcedSkip').parentElement.hidden = !view;
     $('announcedDraw').disabled = !view || view.complete || busy;
-    $('announcedDraw').textContent = view ? view.complete ? '已集齊' : '使用 ' + view.cost + ' ' + view.currency + ' 試抽' : '尚未開放';
+    const needsCost = data && !data.draws;
+    $('announcedDraw').textContent = view
+      ? view.complete ? '已集齊' : '使用 ' + view.cost + ' ' + view.currency + ' 試抽'
+      : needsCost ? '模擬抽卡待費用' : '模擬抽卡待開放';
     $('progress').textContent = entry.title;
     $('spent').textContent = $('announcedStatus').textContent;
   }

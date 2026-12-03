@@ -2,9 +2,9 @@
 
 [機率計算機](https://ccs96307.github.io/heartopia-probabilities/)和[免費模擬抽卡](https://ccs96307.github.io/heartopia-probabilities/simulator.html)皆採用官方繁中展品名稱。兩個工具的進度分開儲存在瀏覽器。
 
-## 12 月 3 日預告
+## 12 月 3 日展演
 
-風物奇珍「聞雪採玉」包含執鈴、護鈴，使用展演通票，每池最多 10 抽集齊。月光寶盒「失落之都」包含穿梭、越野，使用月光水晶，每池最多 12 抽集齊。兩個工具都可開啟四池預告。計算機會在取得完整官方逐抽機率時開放，模擬抽卡也需要官方每抽費用。[聞雪採玉台版預告](https://www.facebook.com/reel/1133919679241758/) · [失落之都台版預告](https://www.facebook.com/reel/2653715841741903/)
+「聞雪採玉」的執鈴、護鈴使用展演通票，各池最多 10 抽集齊。「失落之都」的穿行、越野使用月光水晶，各池最多 12 抽集齊。兩系列展期均為台灣時間 2026/12/3 07:00 至 2027/1/14 05:59，每套各三個色系。四池的官方逐抽機率已可在計算機查詢，模擬抽卡待核實每抽費用後開放。[台版展演公告](https://town.starforce.tw/news?id=5p078vCD9AMA) · [官方繁中機率公示](https://website.xdcdn.net/xindong/form/xdt_os/news_global/6i1qrv28wuDx_zh_TW.json)
 
 ## 展演試抽
 

@@ -1,4 +1,9 @@
-// Official Taiwanese exhibition announcements from 27 November 2026.
+// Taiwan's December 3 update notice supplies the final titles and event hours.
+const heartopiaDecemberExhibition = {
+  opensAt: Date.parse('2026-12-03T07:00:00+08:00'),
+  closesAt: Date.parse('2027-01-14T06:00:00+08:00'),
+  scheduleLabel: '12/3 07:00 至 2027/1/14 05:59（台灣時間）'
+};
 const heartopiaUpcomingPools = [
   {
     "id": "snow-bearer",
@@ -7,7 +12,7 @@ const heartopiaUpcomingPools = [
     "currency": "展演通票",
     "limit": 10,
     "grandPrize": "風物奇珍",
-    "source": "https://www.facebook.com/reel/1133919679241758/",
+    "source": "https://town.starforce.tw/news?id=5p078vCD9AMA",
     "dateLabel": "12/3"
   },
   {
@@ -17,17 +22,17 @@ const heartopiaUpcomingPools = [
     "currency": "展演通票",
     "limit": 10,
     "grandPrize": "風物奇珍",
-    "source": "https://www.facebook.com/reel/1133919679241758/",
+    "source": "https://town.starforce.tw/news?id=5p078vCD9AMA",
     "dateLabel": "12/3"
   },
   {
     "id": "lost-traverse",
-    "title": "失落之都·穿梭",
+    "title": "失落之都·穿行",
     "series": "月光寶盒",
     "currency": "月光水晶",
     "limit": 12,
     "grandPrize": "月光特品",
-    "source": "https://www.facebook.com/reel/2653715841741903/",
+    "source": "https://town.starforce.tw/news?id=5p078vCD9AMA",
     "dateLabel": "12/3"
   },
   {
@@ -37,16 +42,17 @@ const heartopiaUpcomingPools = [
     "currency": "月光水晶",
     "limit": 12,
     "grandPrize": "月光特品",
-    "source": "https://www.facebook.com/reel/2653715841741903/",
+    "source": "https://town.starforce.tw/news?id=5p078vCD9AMA",
     "dateLabel": "12/3"
   }
 ];
 
 function heartopiaPoolOpeningDateReached() {
-  return Date.now() >= Date.parse('2026-12-03T00:00:00+08:00');
+  return Date.now() >= heartopiaDecemberExhibition.opensAt;
 }
 
 function heartopiaPoolOpeningStatus(pool) {
   if (!heartopiaPoolOpeningDateReached()) return pool.dateLabel + ' 即將開放';
-  return '等待官方開放資料';
+  if (Date.now() >= heartopiaDecemberExhibition.closesAt) return '遊戲展期已結束';
+  return '遊戲內已開放';
 }

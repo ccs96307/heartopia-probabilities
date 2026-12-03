@@ -35,6 +35,13 @@ function escapeItemText(text) {
 }
 function render() {
   const preview = previewPools.find(pool => pool.id === poolSelect.value);
+  const announcement = heartopiaUpcomingPools.find(pool => pool.id === poolSelect.value);
+  $('#releaseSummary').hidden = !announcement || Boolean(preview);
+  if (announcement) {
+    $('#releaseStatus').textContent = heartopiaPoolOpeningStatus(announcement);
+    $('#releaseDates').textContent = heartopiaDecemberExhibition.scheduleLabel;
+    $('#releaseSource').href = announcement.source;
+  }
   $('#previewPanel').hidden = !preview;
   $('#calculatorResults').hidden = Boolean(preview);
   $('#toSimulator').href = 'simulator.html?pool=' + encodeURIComponent(poolSelect.value);
@@ -42,7 +49,7 @@ function render() {
     $('#poolTitle').textContent = preview.series;
     $('#nextDrawBadge').textContent = heartopiaPoolOpeningStatus(preview);
     $('#previewTitle').textContent = preview.title;
-    $('#previewDate').textContent = preview.dateLabel;
+    $('#previewDate').textContent = heartopiaDecemberExhibition.scheduleLabel;
     $('#previewCurrency').textContent = preview.currency;
     $('#previewLimit').textContent = `每抽取得一件未擁有的展品，最多 ${preview.limit} 抽集齊。`;
     $('#previewGrand').textContent = `抽中${preview.grandPrize || '大獎'}時，一併取得本池所有剩餘展品。`;
@@ -88,8 +95,9 @@ function addPoolGroup(label, entries) {
   for (const pool of entries) group.append(new Option(pool.name || pool.title, pool.id));
   poolSelect.append(group);
 }
-if (previewPools.length) addPoolGroup(heartopiaPoolOpeningStatus(previewPools[0]), previewPools);
-addPoolGroup('可查詢機率', calculatorPools);
+addPoolGroup('12/3 新展演', heartopiaAnnouncedRates);
+addPoolGroup('逐抽機率待公布', previewPools);
+addPoolGroup('可查詢機率', [...pools, ...bakeryPools, ...ponyPools]);
 poolSelect.addEventListener('change',render);
 $('#resetButton').addEventListener('click',()=>{const p=calculatorPools.find(x=>x.id===poolSelect.value);writeSetting(key(p),null);render()});
 const searchPool=new URLSearchParams(location.search).get('pool');
