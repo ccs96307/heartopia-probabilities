@@ -282,6 +282,14 @@
             title.textContent = item.name;
             const reason = document.createElement('small');
             reason.textContent = index === 0 ? '本次抽中' : '大獎贈送';
+            const icon = getSimItemIcon(data, item);
+            if (icon) {
+              const picture = new Image();
+              picture.src = icon;
+              picture.alt = '';
+              picture.addEventListener('error', () => picture.remove(), {once:true});
+              tile.append(picture);
+            }
             tile.append(title, reason);
             rewards.append(tile);
           }

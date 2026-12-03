@@ -79,3 +79,7 @@
 @media (max-width: 560px) {
   .preview-facts { grid-template-columns: 1fr; }
 }
+
+.catalog-icon-note { margin: -.25rem 0 .9rem; font-size: .82rem; color: var(--ink); opacity: .76; }
+.chance-target > #targetIcon:has(img[src^="catalog-icons/"]) { flex: 0 0 35px; width: 35px; height: 35px; }
+.chance-target > #targetIcon img[src^="catalog-icons/"] { width: 100%; height: 100%; object-fit: contain; }

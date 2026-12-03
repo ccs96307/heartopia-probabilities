@@ -37,6 +37,7 @@ function render() {
   const preview = previewPools.find(pool => pool.id === poolSelect.value);
   const announcement = heartopiaUpcomingPools.find(pool => pool.id === poolSelect.value);
   $('#releaseSummary').hidden = !announcement || Boolean(preview);
+  $('#catalogIconNote').hidden = !announcement || Boolean(preview);
   if (announcement) {
     $('#releaseStatus').textContent = heartopiaPoolOpeningStatus(announcement);
     $('#releaseDates').textContent = heartopiaDecemberExhibition.scheduleLabel;
