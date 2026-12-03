@@ -55,6 +55,7 @@ function renderAppearanceGuide(pool) {
     link.setAttribute('aria-label', pool.title + '・' + color + '色套裝（社群圖鑑）');
     return link;
   }));
+  $('#outfitImageSource').href = getOutfitSetUrl(outfit.sets[0][1]);
   $('#trailerSource').href = 'https://www.youtube.com/watch?v=' + outfit.video + (outfit.start ? '&t=' + outfit.start + 's' : '');
 }
 
@@ -71,8 +72,16 @@ outfitTrailer.addEventListener('toggle', () => {
   trailerPlayer.replaceChildren(player);
 });
 
-function appearanceLink(item, url) {
-  return `<a class="item-appearance" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="查看${escapeItemText(item.name)}的遊戲外觀（社群圖鑑）">外觀</a>`;
+function outfitPreview(item, appearance, lazy = false) {
+  return `<img class="outfit-preview" src="${appearance.thumbnail}" alt="" decoding="async"${lazy ? ' loading="lazy"' : ''}><a class="item-appearance" href="${appearance.page}" target="_blank" rel="noopener noreferrer" aria-label="查看${escapeItemText(item.name)}的遊戲外觀（社群圖鑑）" hidden>外觀</a>`;
+}
+
+for (const container of [$('#itemList'), $('#targetIcon')]) {
+  container.addEventListener('error', ({target: image}) => {
+    if (!image.classList.contains('outfit-preview')) return;
+    image.hidden = true;
+    image.nextElementSibling.hidden = false;
+  }, true);
 }
 
 function render() {
@@ -124,14 +133,34 @@ function render() {
   $('#chanceBreakdown').textContent=`當前抽到 ${ownRate.toFixed(4)}%　＋　大獎贈送 ${bonusRate.toFixed(4)}%`;
   $('#targetName').textContent=target?.name||'已集齊';
   const targetIcon = target && getSimItemIcon(p,target);
-  const targetAppearance = target && getItemAppearanceUrl(p,target);
-  if (targetAppearance) $('#targetIcon').innerHTML = appearanceLink(target, targetAppearance);
+  const targetAppearance = target && getItemAppearance(p, target);
+  if (targetAppearance) $('#targetIcon').innerHTML = outfitPreview(target, targetAppearance);
   else if (targetIcon) $('#targetIcon').innerHTML = `<img src="${targetIcon}" alt="">`;
   else $('#targetIcon').textContent = target?.icon || '✦';
   const rarity=i=>i.id===special.id?3:/上品|異寶/.test(i.type)?2:1;
-  $('#itemList').innerHTML=[...p.items].sort((a,b)=>rarity(b)-rarity(a)).map(i=>{const icon=getSimItemIcon(p,i), appearance=getItemAppearanceUrl(p,i), got=s.obtained.includes(i.id), own=got||sum===0?0:100*i.rate[draw]/sum, bonus=got||sum===0||i.id===special?.id?0:100*specialRate/sum, withGift=own+bonus, badges=`${i.id===s.target?'<span class="item-status status-target">目標</span>':''}${got?'<span class="item-status status-obtained">已抽到</span>':''}`;return `<div class="item-row rarity-${rarity(i)} ${i.id===s.target?'is-target':''} ${got?'is-obtained':''}"><input class="target-radio" type="radio" name="target" value="${i.id}" aria-label="將${escapeItemText(i.name)}設為目標" ${i.id===s.target?'checked':''} ${got?'disabled':''}>${appearance ? appearanceLink(i, appearance) : `<span class="item-icon" aria-hidden="true">${icon?`<img loading="lazy" src="${icon}" alt="${escapeItemText(i.name)}">`:i.icon||'✦'}</span>`}<div class="item-name-wrap"><div class="item-name">${escapeItemText(i.name)}</div><div class="item-meta"><div class="item-type">${escapeItemText(i.type)}</div>${badges?`<span class="item-statuses">${badges}</span>`:''}</div></div><div class="item-prob own-prob"><span class="mobile-prob-label">當前抽到機率</span><span class="prob-value">${own.toFixed(4)}<small>%</small></span></div><div class="item-prob bonus-prob"><span class="mobile-prob-label">當前抽到（＋大獎贈送）</span><span class="prob-value">${withGift.toFixed(4)}<small>%</small></span></div><input class="obtained" type="checkbox" data-id="${i.id}" aria-label="${escapeItemText(i.name)}已抽到" ${got?'checked':''}></div>`}).join('');
-  $('#itemList').querySelectorAll('.item-icon img').forEach(img=>img.addEventListener('error',()=>{img.parentElement.textContent=p.items.find(i=>i.name===img.alt)?.icon||'✦';img.parentElement.classList.add('icon-fallback')},{once:true}));
-  $('#targetIcon img')?.addEventListener('error',()=>{$('#targetIcon').textContent=target?.icon||'✦'},{once:true});
+  $('#itemList').innerHTML = [...p.items].sort((a, b) => rarity(b) - rarity(a)).map(item => {
+    const name = escapeItemText(item.name);
+    const appearance = getItemAppearance(p, item);
+    const icon = appearance ? null : getSimItemIcon(p, item);
+    const iconMarkup = appearance
+      ? `<span class="item-icon outfit-icon">${outfitPreview(item, appearance, true)}</span>`
+      : `<span class="item-icon" aria-hidden="true">${icon ? `<img loading="lazy" src="${icon}" alt="${name}">` : item.icon || '✦'}</span>`;
+    const got = s.obtained.includes(item.id);
+    const isTarget = item.id === s.target;
+    const own = got || sum === 0 ? 0 : 100 * item.rate[draw] / sum;
+    const bonus = got || sum === 0 || item.id === special?.id ? 0 : 100 * specialRate / sum;
+    const badges = `${isTarget ? '<span class="item-status status-target">目標</span>' : ''}${got ? '<span class="item-status status-obtained">已抽到</span>' : ''}`;
+    return `<div class="item-row rarity-${rarity(item)} ${isTarget ? 'is-target' : ''} ${got ? 'is-obtained' : ''}">
+      <input class="target-radio" type="radio" name="target" value="${item.id}" aria-label="將${name}設為目標" ${isTarget ? 'checked' : ''} ${got ? 'disabled' : ''}>
+      ${iconMarkup}
+      <div class="item-name-wrap"><div class="item-name">${name}</div><div class="item-meta"><div class="item-type">${escapeItemText(item.type)}</div>${badges ? `<span class="item-statuses">${badges}</span>` : ''}</div></div>
+      <div class="item-prob own-prob"><span class="mobile-prob-label">當前抽到機率</span><span class="prob-value">${own.toFixed(4)}<small>%</small></span></div>
+      <div class="item-prob bonus-prob"><span class="mobile-prob-label">當前抽到（＋大獎贈送）</span><span class="prob-value">${(own + bonus).toFixed(4)}<small>%</small></span></div>
+      <input class="obtained" type="checkbox" data-id="${item.id}" aria-label="${name}已抽到" ${got ? 'checked' : ''}>
+    </div>`;
+  }).join('');
+  $('#itemList').querySelectorAll('.item-icon img:not(.outfit-preview)').forEach(img=>img.addEventListener('error',()=>{img.parentElement.textContent=p.items.find(i=>i.name===img.alt)?.icon||'✦';img.parentElement.classList.add('icon-fallback')},{once:true}));
+  $('#targetIcon img:not(.outfit-preview)')?.addEventListener('error',()=>{$('#targetIcon').textContent=target?.icon||'✦'},{once:true});
   $('#itemList').querySelectorAll('[name=target]').forEach(el=>el.addEventListener('change',()=>{s.target=el.value;save(p,s);render()}));
   $('#itemList').querySelectorAll('.obtained').forEach(el=>el.addEventListener('change',()=>{if(el.checked&&el.dataset.id===special.id)s.obtained=p.items.map(i=>i.id);else s.obtained=el.checked?[...new Set([...s.obtained,el.dataset.id])]:s.obtained.filter(id=>id!==el.dataset.id && id!==special.id);save(p,s);render()}));
 }

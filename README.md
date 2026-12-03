@@ -44,6 +44,7 @@
 - 現有不重複卡池的「畫面與資料來源」可跳到對應實抽段落。[麵包繁中實抽](https://www.youtube.com/watch?v=ktnFTW9CeqE&t=19s) · [奶油繁中實抽](https://www.youtube.com/watch?v=z65sBNyvUbs&t=119s) · [果核空間繁中實抽](https://www.youtube.com/watch?v=dQeQAtECFSA&t=40s) · [雙曜小馬繁中實抽](https://www.youtube.com/watch?v=o2TlG6nUFGk&t=800s) · [虹能小馬繁中實抽](https://www.youtube.com/watch?v=BtBJfUj5AiM&t=32s)
 - 金橡果展演的揭曉與結算依抽取結果生成，使用站內紙卡動畫、分類圖示與合成音效。
 - 圖示、角色配色、逐抽消耗與場景另以圖鑑及實機畫面交叉比對。[Heartopia Wiki](https://heartopia.lol/zh-hant/events/) · [Tidebell 焦香糖餅屋](https://tidebell.com/events/caramel-bakery) · [小馬全系列畫面](https://thephrasemaker.com/2026/11/24/heartopia-complete-my-little-pony-mlp-crossover-phase-event/)
+- 「聞雪採玉」和「失落之都」的清單縮圖使用社群圖鑑公開的連結預覽。若圖片載入失敗，該件物品會顯示可開啟圖鑑的「外觀」連結。
 
 本專案為非官方同人模擬工具。遊戲名稱、角色、畫面與圖示歸原權利人所有。
 
@@ -55,4 +56,4 @@
 
 ## 本機預覽與部署
 
-在專案目錄執行 `python3 -m http.server 8000`，開啟 `http://localhost:8000/`。網站使用相對路徑，圖示與場景隨專案部署。GitHub Pages 設為 **Settings → Pages → Source → GitHub Actions** 後，推送至 `main` 會觸發發布。
+在專案目錄執行 `python3 -m http.server 8000`，開啟 `http://localhost:8000/`。站內檔案使用相對路徑。GitHub Pages 設為 **Settings → Pages → Source → GitHub Actions** 後，推送至 `main` 會觸發發布。
