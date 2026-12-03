@@ -135,18 +135,18 @@ function render() {
   $('#itemList').querySelectorAll('[name=target]').forEach(el=>el.addEventListener('change',()=>{s.target=el.value;save(p,s);render()}));
   $('#itemList').querySelectorAll('.obtained').forEach(el=>el.addEventListener('change',()=>{if(el.checked&&el.dataset.id===special.id)s.obtained=p.items.map(i=>i.id);else s.obtained=el.checked?[...new Set([...s.obtained,el.dataset.id])]:s.obtained.filter(id=>id!==el.dataset.id && id!==special.id);save(p,s);render()}));
 }
-function addPoolGroup(label, entries) {
-  if (!entries.length) return;
-  const group = document.createElement('optgroup');
-  group.label = label;
-  for (const pool of entries) group.append(new Option(pool.name || pool.title, pool.id));
-  poolSelect.append(group);
-}
-addPoolGroup('12/3 新展演', heartopiaAnnouncedRates);
-addPoolGroup('逐抽機率待公布', previewPools);
-addPoolGroup('可查詢機率', [...pools, ...bakeryPools, ...ponyPools]);
-poolSelect.addEventListener('change',render);
-$('#resetButton').addEventListener('click',()=>{const p=calculatorPools.find(x=>x.id===poolSelect.value);writeSetting(key(p),null);render()});
-const searchPool=new URLSearchParams(location.search).get('pool');
+const poolGroups = [
+  ['12/3 新展演', heartopiaAnnouncedRates],
+  ['逐抽機率待公布', previewPools],
+  ['可查詢機率', [...pools, ...bakeryPools, ...ponyPools]],
+];
+const searchPool = new URLSearchParams(location.search).get('pool');
 poolSelect.value = [...calculatorPools, ...previewPools].find(pool => pool.id === searchPool)?.id || calculatorPools[0].id;
+bindPoolPicker(poolSelect, $('#poolCurrent'), $('#poolOptions'), poolGroups);
+poolSelect.addEventListener('change', render);
+$('#resetButton').addEventListener('click', () => {
+  const pool = calculatorPools.find(entry => entry.id === poolSelect.value);
+  if (pool) writeSetting(key(pool), null);
+  render();
+});
 render();

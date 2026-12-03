@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-appearance" />
+  <link rel="stylesheet" href="style.css?v=20261204-picker" />
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -23,11 +23,16 @@
       <div class="hero-copy"><p class="eyebrow"><span class="sparkle">✦</span> COLLECTION TRACKER <span class="sparkle">✦</span></p>
         <h1>心動好物，<br><em>離你還差幾抽？</em></h1>
         <p class="intro-copy">記下已入手的寶物，看看目標在下一抽出現的估算機率。</p>
-        <div class="pool-switch"><label class="switch-label" for="poolSelect">目前查看</label><select id="poolSelect"></select><span class="switch-arrow">⌄</span></div>
+        <button id="poolSelect" class="pool-switch" type="button" aria-haspopup="listbox" aria-controls="poolOptions" aria-expanded="false" aria-labelledby="poolLabel poolCurrent">
+          <span id="poolLabel" class="switch-label">目前查看</span>
+          <span id="poolCurrent" class="pool-current"></span>
+          <span class="switch-arrow" aria-hidden="true">⌄</span>
+        </button>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-sticker sticker-star">✦</div><div class="hero-sticker sticker-heart">♥</div><div class="hero-capsule"><div class="capsule-shine"></div><span>WISH</span><b>✦</b></div><div class="hero-leaf leaf-a">❧</div><div class="hero-leaf leaf-b">❧</div></div>
       <div class="hero-bottom"><span class="pool-tag"><span class="tag-dot"></span><span id="poolTitle"></span></span><span id="nextDrawBadge" class="draw-badge"></span></div>
     </section>
+    <div id="poolOptions" class="pool-options" role="listbox" aria-labelledby="poolLabel" tabindex="-1" hidden></div>
     <section id="previewPanel" class="panel preview-panel" aria-labelledby="previewTitle" hidden>
       <header class="preview-heading"><h2 id="previewTitle"></h2><span>官方公告</span></header>
       <dl class="preview-facts">
@@ -77,6 +82,7 @@
   <script src="upcoming-data.js?v=20261203"></script>
   <script src="upcoming-pools.js?v=20261203"></script>
   <script src="outfit-references.js?v=20261204"></script>
-  <script src="app.js?v=20261204-appearance"></script>
+  <script src="pool-picker.js?v=20261204"></script>
+  <script src="app.js?v=20261204-picker"></script>
 </body>
 </html>
